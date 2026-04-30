@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>雷霆战机</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas" width="480" height="640"></canvas>
+        
+        <div id="start-screen" class="screen">
+            <h1 class="game-title">雷霆战机</h1>
+            <p class="subtitle">THUNDER FIGHTER</p>
+            <div class="menu-buttons">
+                <button id="startBtn" class="menu-btn">开始游戏</button>
+                <button id="scoresBtn" class="menu-btn">排行榜</button>
+                <button id="helpBtn" class="menu-btn">操作说明</button>
+            </div>
+        </div>
+
+        <div id="select-screen" class="screen hidden">
+            <h2 class="section-title">选择战机</h2>
+            <div class="ship-select">
+                <div class="ship-card selected" data-ship="0">
+                    <div class="ship-preview" style="background: #00ff00;"></div>
+                    <div class="ship-info">
+                        <h4>猎鹰 I</h4>
+                        <p>速度: ★★★☆☆</p>
+                        <p>火力: ★★☆☆☆</p>
+                        <p>护甲: ★☆☆☆☆</p>
+                    </div>
+                </div>
+                <div class="ship-card" data-ship="1">
+                    <div class="ship-preview" style="background: #00aaff;"></div>
+                    <div class="ship-info">
+                        <h4>闪电 II</h4>
+                        <p>速度: ★★☆☆☆</p>
+                        <p>火力: ★★★☆☆</p>
+                        <p>护甲: ★★☆☆☆</p>
+                    </div>
+                </div>
+                <div class="ship-card" data-ship="2">
+                    <div class="ship-preview" style="background: #ff6600;"></div>
+                    <div class="ship-info">
+                        <h4>烈焰 III</h4>
+                        <p>速度: ★☆☆☆☆</p>
+                        <p>火力: ★★★★☆</p>
+                        <p>护甲: ★★★☆☆</p>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button id="confirmShipBtn" class="menu-btn primary">确认选择</button>
+                <button id="backToMenuBtn" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <div id="scores-screen" class="screen hidden">
+            <h2 class="section-title">排行榜</h2>
+            <div id="scoresList" class="scores-list">
+                <p class="loading">加载中...</p>
+            </div>
+            <button id="backFromScoresBtn" class="menu-btn">返回</button>
+        </div>
+
+        <div id="help-screen" class="screen hidden">
+            <h2 class="section-title">操作说明</h2>
+            <div class="help-content">
+                <div class="help-item">
+                    <span class="key">W A S D</span>
+                    <span class="action">移动战机</span>
+                </div>
+                <div class="help-item">
+                    <span class="key">方向键</span>
+                    <span class="action">移动战机</span>
+                </div>
+                <div class="help-item">
+                    <span class="key">空格</span>
+                    <span class="action">发射武器</span>
+                </div>
+                <div class="help-item">
+                    <span class="key">B</span>
+                    <span class="action">使用炸弹</span>
+                </div>
+                <div class="help-item">
+                    <span class="key">P / ESC</span>
+                    <span class="action">暂停游戏</span>
+                </div>
+            </div>
+            <div class="help-content">
+                <h3>道具说明</h3>
+                <div class="help-item">
+                    <span class="key" style="background: #ff0000;">❤</span>
+                    <span class="action">生命 +1</span>
+                </div>
+                <div class="help-item">
+                    <span class="key" style="background: #ffff00;">P</span>
+                    <span class="action">武器升级</span>
+                </div>
+                <div class="help-item">
+                    <span class="key" style="background: #00ffff;">S</span>
+                    <span class="action">护盾</span>
+                </div>
+                <div class="help-item">
+                    <span class="key" style="background: #ff00ff;">B</span>
+                    <span class="action">炸弹 +1</span>
+                </div>
+            </div>
+            <button id="backFromHelpBtn" class="menu-btn">返回</button>
+        </div>
+
+        <div id="pause-screen" class="screen hidden overlay">
+            <h2 class="section-title">游戏暂停</h2>
+            <div class="menu-buttons">
+                <button id="resumeBtn" class="menu-btn primary">继续游戏</button>
+                <button id="restartBtn" class="menu-btn">重新开始</button>
+                <button id="quitBtn" class="menu-btn">退出游戏</button>
+            </div>
+        </div>
+
+        <div id="gameover-screen" class="screen hidden overlay">
+            <h2 class="section-title red">游戏结束</h2>
+            <div class="gameover-stats">
+                <p>最终得分: <span id="finalScore">0</span></p>
+                <p>最高连击: <span id="finalCombo">0</span></p>
+                <p>击杀敌机: <span id="finalKills">0</span></p>
+            </div>
+            <div class="name-input hidden" id="nameInput">
+                <input type="text" id="playerName" placeholder="输入你的名字" maxlength="8">
+                <button id="submitScoreBtn" class="menu-btn primary">提交分数</button>
+            </div>
+            <div class="menu-buttons">
+                <button id="playAgainBtn" class="menu-btn primary">再来一局</button>
+                <button id="backToMenuFromOverBtn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="hud-left">
+                    <div class="stat">
+                        <span class="label">分数</span>
+                        <span id="scoreDisplay" class="value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">关卡</span>
+                        <span id="levelDisplay" class="value">1</span>
+                    </div>
+                </div>
+                <div class="hud-right">
+                    <div class="stat">
+                        <span class="label">生命</span>
+                        <span id="livesDisplay" class="value">❤❤❤</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">炸弹</span>
+                        <span id="bombsDisplay" class="value">💣💣💣</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-bottom">
+                <div class="weapon-level">
+                    <span class="label">武器等级: </span>
+                    <span id="weaponLevel" class="value">LV.1</span>
+                </div>
+                <div class="combo-display">
+                    <span id="comboText" class="hidden"></span>
+                </div>
+            </div>
+        </div>
+
+        <div id="wave-announce" class="wave-announce hidden">
+            <div class="wave-text"></div>
+        </div>
+    </div>
+
+    <script src="js/utils/Constants.js"></script>
+    <script src="js/utils/Utils.js"></script>
+    <script src="js/systems/Input.js"></script>
+    <script src="js/systems/Collision.js"></script>
+    <script src="js/systems/Renderer.js"></script>
+    <script src="js/entities/Entity.js"></script>
+    <script src="js/entities/Player.js"></script>
+    <script src="js/entities/Enemy.js"></script>
+    <script src="js/entities/Bullet.js"></script>
+    <script src="js/entities/PowerUp.js"></script>
+    <script src="js/entities/Explosion.js"></script>
+    <script src="js/Game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

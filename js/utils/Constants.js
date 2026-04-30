@@ -1,0 +1,177 @@
+const Constants = {
+    CANVAS_WIDTH: 480,
+    CANVAS_HEIGHT: 640,
+    
+    GAME_STATES: {
+        MENU: 'menu',
+        SELECT: 'select',
+        PLAYING: 'playing',
+        PAUSED: 'paused',
+        GAMEOVER: 'gameover'
+    },
+    
+    SHIP_TYPES: [
+        {
+            name: '猎鹰 I',
+            color: '#00ff00',
+            speed: 6,
+            fireRate: 200,
+            maxHp: 1,
+            bulletType: 'single',
+            bulletSpeed: 10,
+            bulletDamage: 1,
+            bulletColor: '#00ff00'
+        },
+        {
+            name: '闪电 II',
+            color: '#00aaff',
+            speed: 5,
+            fireRate: 180,
+            maxHp: 2,
+            bulletType: 'double',
+            bulletSpeed: 9,
+            bulletDamage: 1,
+            bulletColor: '#00aaff'
+        },
+        {
+            name: '烈焰 III',
+            color: '#ff6600',
+            speed: 4,
+            fireRate: 160,
+            maxHp: 3,
+            bulletType: 'triple',
+            bulletSpeed: 8,
+            bulletDamage: 2,
+            bulletColor: '#ff6600'
+        }
+    ],
+    
+    ENEMY_TYPES: {
+        SMALL: {
+            name: 'small',
+            width: 30,
+            height: 30,
+            hp: 1,
+            speed: 2,
+            score: 100,
+            color: '#ff4444',
+            fireRate: 2000,
+            bulletSpeed: 4,
+            bulletDamage: 1
+        },
+        MEDIUM: {
+            name: 'medium',
+            width: 40,
+            height: 40,
+            hp: 3,
+            speed: 1.5,
+            score: 300,
+            color: '#ffaa00',
+            fireRate: 1500,
+            bulletSpeed: 5,
+            bulletDamage: 1
+        },
+        LARGE: {
+            name: 'large',
+            width: 60,
+            height: 60,
+            hp: 10,
+            speed: 1,
+            score: 1000,
+            color: '#aa00ff',
+            fireRate: 1000,
+            bulletSpeed: 6,
+            bulletDamage: 2
+        },
+        BOSS: {
+            name: 'boss',
+            width: 100,
+            height: 80,
+            hp: 100,
+            speed: 1.5,
+            score: 5000,
+            color: '#ff0066',
+            fireRate: 500,
+            bulletSpeed: 7,
+            bulletDamage: 2
+        }
+    },
+    
+    POWERUP_TYPES: {
+        LIFE: {
+            name: 'life',
+            color: '#ff0000',
+            symbol: '❤',
+            duration: 0
+        },
+        WEAPON: {
+            name: 'weapon',
+            color: '#ffff00',
+            symbol: 'P',
+            duration: 0
+        },
+        SHIELD: {
+            name: 'shield',
+            color: '#00ffff',
+            symbol: 'S',
+            duration: 5000
+        },
+        BOMB: {
+            name: 'bomb',
+            color: '#ff00ff',
+            symbol: 'B',
+            duration: 0
+        },
+        SCORE: {
+            name: 'score',
+            color: '#00ff00',
+            symbol: '$',
+            duration: 0
+        }
+    },
+    
+    WEAPON_LEVELS: [
+        { name: 'LV.1', fireRate: 250, bulletCount: 1, spread: 0 },
+        { name: 'LV.2', fireRate: 220, bulletCount: 1, spread: 0 },
+        { name: 'LV.3', fireRate: 200, bulletCount: 2, spread: 15 },
+        { name: 'LV.4', fireRate: 180, bulletCount: 2, spread: 20 },
+        { name: 'LV.5', fireRate: 150, bulletCount: 3, spread: 25 }
+    ],
+    
+    WAVE_CONFIG: [
+        { enemies: [{ type: 'SMALL', count: 5 }], delay: 1000 },
+        { enemies: [{ type: 'SMALL', count: 8 }], delay: 800 },
+        { enemies: [{ type: 'SMALL', count: 5 }, { type: 'MEDIUM', count: 2 }], delay: 900 },
+        { enemies: [{ type: 'MEDIUM', count: 5 }], delay: 1000 },
+        { enemies: [{ type: 'MEDIUM', count: 4 }, { type: 'LARGE', count: 1 }], delay: 1100 },
+        { enemies: [{ type: 'SMALL', count: 10 }, { type: 'MEDIUM', count: 3 }], delay: 700 },
+        { enemies: [{ type: 'LARGE', count: 3 }], delay: 1200 },
+        { enemies: [{ type: 'BOSS', count: 1 }], delay: 0 }
+    ],
+    
+    PLAYER_START_X: 240,
+    PLAYER_START_Y: 550,
+    PLAYER_INITIAL_LIVES: 3,
+    PLAYER_INITIAL_BOMBS: 3,
+    PLAYER_MAX_WEAPON_LEVEL: 5,
+    
+    STAR_COUNT: 100,
+    STAR_SPEED_MIN: 1,
+    STAR_SPEED_MAX: 4,
+    
+    COMBO_TIMEOUT: 2000,
+    
+    KEYS: {
+        UP: ['ArrowUp', 'KeyW'],
+        DOWN: ['ArrowDown', 'KeyS'],
+        LEFT: ['ArrowLeft', 'KeyA'],
+        RIGHT: ['ArrowRight', 'KeyD'],
+        SHOOT: ['Space'],
+        BOMB: ['KeyB'],
+        PAUSE: ['KeyP', 'Escape']
+    }
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = Constants;
+}
