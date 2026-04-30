@@ -51,48 +51,48 @@ const Constants = {
             name: 'small',
             width: 30,
             height: 30,
-            hp: 1,
-            speed: 2,
-            score: 100,
+            hp: 2,
+            speed: 1.2,
+            score: 150,
             color: '#ff4444',
-            fireRate: 2000,
-            bulletSpeed: 4,
+            fireRate: 2500,
+            bulletSpeed: 3,
             bulletDamage: 1
         },
         MEDIUM: {
             name: 'medium',
             width: 40,
             height: 40,
-            hp: 3,
-            speed: 1.5,
-            score: 300,
+            hp: 5,
+            speed: 1.0,
+            score: 400,
             color: '#ffaa00',
-            fireRate: 1500,
-            bulletSpeed: 5,
+            fireRate: 2000,
+            bulletSpeed: 4,
             bulletDamage: 1
         },
         LARGE: {
             name: 'large',
             width: 60,
             height: 60,
-            hp: 10,
-            speed: 1,
-            score: 1000,
+            hp: 15,
+            speed: 0.8,
+            score: 1500,
             color: '#aa00ff',
-            fireRate: 1000,
-            bulletSpeed: 6,
+            fireRate: 1500,
+            bulletSpeed: 5,
             bulletDamage: 2
         },
         BOSS: {
             name: 'boss',
             width: 100,
             height: 80,
-            hp: 100,
-            speed: 1.5,
-            score: 5000,
+            hp: 150,
+            speed: 1.0,
+            score: 8000,
             color: '#ff0066',
-            fireRate: 500,
-            bulletSpeed: 7,
+            fireRate: 700,
+            bulletSpeed: 6,
             bulletDamage: 2
         }
     },
@@ -114,7 +114,7 @@ const Constants = {
             name: 'shield',
             color: '#00ffff',
             symbol: 'S',
-            duration: 5000
+            duration: 8000
         },
         BOMB: {
             name: 'bomb',
@@ -127,6 +127,24 @@ const Constants = {
             color: '#00ff00',
             symbol: '$',
             duration: 0
+        },
+        RAGE: {
+            name: 'rage',
+            color: '#ff6600',
+            symbol: '火',
+            duration: 10000
+        },
+        WINGMAN: {
+            name: 'wingman',
+            color: '#66ff00',
+            symbol: '僚',
+            duration: 0
+        },
+        MAGNET: {
+            name: 'magnet',
+            color: '#ff00aa',
+            symbol: '磁',
+            duration: 8000
         }
     },
     
