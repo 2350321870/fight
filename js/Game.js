@@ -44,6 +44,7 @@ class Game {
             pauseScreen: document.getElementById('pause-screen'),
             gameoverScreen: document.getElementById('gameover-screen'),
             hud: document.getElementById('hud'),
+            mobileControls: document.getElementById('mobile-controls'),
             waveAnnounce: document.getElementById('wave-announce'),
             scoresList: document.getElementById('scoresList'),
             scoreDisplay: document.getElementById('scoreDisplay'),
@@ -358,6 +359,7 @@ class Game {
         this.hideAllScreens();
         this.uiElements.startScreen.classList.remove('hidden');
         this.uiElements.hud.classList.add('hidden');
+        this.uiElements.mobileControls.classList.add('hidden');
     }
     
     showSelectScreen() {
@@ -436,6 +438,7 @@ class Game {
         this.state = Constants.GAME_STATES.PLAYING;
         this.hideAllScreens();
         this.uiElements.hud.classList.remove('hidden');
+        this.uiElements.mobileControls.classList.remove('hidden');
         
         this.showWaveAnnounce('第 1 波');
     }
@@ -443,11 +446,13 @@ class Game {
     pauseGame() {
         this.state = Constants.GAME_STATES.PAUSED;
         this.uiElements.pauseScreen.classList.remove('hidden');
+        this.uiElements.mobileControls.classList.add('hidden');
     }
     
     resumeGame() {
         this.state = Constants.GAME_STATES.PLAYING;
         this.uiElements.pauseScreen.classList.add('hidden');
+        this.uiElements.mobileControls.classList.remove('hidden');
     }
     
     restartGame() {
@@ -457,6 +462,7 @@ class Game {
     
     gameOver() {
         this.state = Constants.GAME_STATES.GAMEOVER;
+        this.uiElements.mobileControls.classList.add('hidden');
         
         this.uiElements.finalScore.textContent = Utils.formatScore(this.player.score);
         this.uiElements.finalCombo.textContent = this.player.maxCombo;
