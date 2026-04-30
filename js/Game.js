@@ -198,9 +198,15 @@ class Game {
     
     checkCollisions() {
         for (const bullet of this.playerBullets) {
+            if (!bullet.isActive) continue;
+            
             for (const enemy of this.enemies) {
+                if (!enemy.isActive) continue;
+                
                 if (CollisionSystem.checkBulletVsEnemy(bullet, enemy)) {
-                    bullet.destroy();
+                    if (!bullet.isPiercing) {
+                        bullet.destroy();
+                    }
                     
                     if (enemy.takeDamage(bullet.damage)) {
                         this.player.addScore(enemy.score);
@@ -211,6 +217,10 @@ class Game {
                             const powerUp = new PowerUp(null, enemy.x, enemy.y);
                             this.powerUps.push(powerUp);
                         }
+                    }
+                    
+                    if (!bullet.isPiercing) {
+                        break;
                     }
                 }
             }
@@ -234,6 +244,18 @@ class Game {
         }
         
         for (const powerUp of this.powerUps) {
+            if (this.player.hasMagnet) {
+                const dx = this.player.x - powerUp.x;
+                const dy = this.player.y - powerUp.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist < this.player.magnetRange && dist > 0) {
+                    const magnetSpeed = 8;
+                    powerUp.x += (dx / dist) * magnetSpeed;
+                    powerUp.y += (dy / dist) * magnetSpeed;
+                }
+            }
+            
             if (CollisionSystem.checkPowerUpVsPlayer(powerUp, this.player)) {
                 powerUp.applyEffect(this.player);
                 powerUp.destroy();
@@ -348,6 +370,8 @@ class Game {
         for (const bullet of this.enemyBullets) {
             this.renderer.drawBullet(bullet);
         }
+        
+        this.renderer.drawStatusIndicators(this.player);
         
         if (this.bombEffect !== null) {
             this.renderer.drawBombEffect(this.bombEffect);

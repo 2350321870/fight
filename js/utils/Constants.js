@@ -114,7 +114,7 @@ const Constants = {
             name: 'shield',
             color: '#00ffff',
             symbol: 'S',
-            duration: 5000
+            duration: 8000
         },
         BOMB: {
             name: 'bomb',
@@ -127,6 +127,24 @@ const Constants = {
             color: '#00ff00',
             symbol: '$',
             duration: 0
+        },
+        RAGE: {
+            name: 'rage',
+            color: '#ff6600',
+            symbol: '火',
+            duration: 10000
+        },
+        WINGMAN: {
+            name: 'wingman',
+            color: '#66ff00',
+            symbol: '僚',
+            duration: 0
+        },
+        MAGNET: {
+            name: 'magnet',
+            color: '#ff00aa',
+            symbol: '磁',
+            duration: 8000
         }
     },
     
