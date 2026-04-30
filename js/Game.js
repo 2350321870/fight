@@ -44,6 +44,7 @@ class Game {
             pauseScreen: document.getElementById('pause-screen'),
             gameoverScreen: document.getElementById('gameover-screen'),
             hud: document.getElementById('hud'),
+            mobileControls: document.getElementById('mobile-controls'),
             waveAnnounce: document.getElementById('wave-announce'),
             scoresList: document.getElementById('scoresList'),
             scoreDisplay: document.getElementById('scoreDisplay'),
@@ -197,9 +198,15 @@ class Game {
     
     checkCollisions() {
         for (const bullet of this.playerBullets) {
+            if (!bullet.isActive) continue;
+            
             for (const enemy of this.enemies) {
+                if (!enemy.isActive) continue;
+                
                 if (CollisionSystem.checkBulletVsEnemy(bullet, enemy)) {
-                    bullet.destroy();
+                    if (!bullet.isPiercing) {
+                        bullet.destroy();
+                    }
                     
                     if (enemy.takeDamage(bullet.damage)) {
                         this.player.addScore(enemy.score);
@@ -210,6 +217,10 @@ class Game {
                             const powerUp = new PowerUp(null, enemy.x, enemy.y);
                             this.powerUps.push(powerUp);
                         }
+                    }
+                    
+                    if (!bullet.isPiercing) {
+                        break;
                     }
                 }
             }
@@ -233,6 +244,18 @@ class Game {
         }
         
         for (const powerUp of this.powerUps) {
+            if (this.player.hasMagnet) {
+                const dx = this.player.x - powerUp.x;
+                const dy = this.player.y - powerUp.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist < this.player.magnetRange && dist > 0) {
+                    const magnetSpeed = 8;
+                    powerUp.x += (dx / dist) * magnetSpeed;
+                    powerUp.y += (dy / dist) * magnetSpeed;
+                }
+            }
+            
             if (CollisionSystem.checkPowerUpVsPlayer(powerUp, this.player)) {
                 powerUp.applyEffect(this.player);
                 powerUp.destroy();
@@ -348,6 +371,8 @@ class Game {
             this.renderer.drawBullet(bullet);
         }
         
+        this.renderer.drawStatusIndicators(this.player);
+        
         if (this.bombEffect !== null) {
             this.renderer.drawBombEffect(this.bombEffect);
         }
@@ -358,6 +383,7 @@ class Game {
         this.hideAllScreens();
         this.uiElements.startScreen.classList.remove('hidden');
         this.uiElements.hud.classList.add('hidden');
+        this.uiElements.mobileControls.classList.add('hidden');
     }
     
     showSelectScreen() {
@@ -436,6 +462,7 @@ class Game {
         this.state = Constants.GAME_STATES.PLAYING;
         this.hideAllScreens();
         this.uiElements.hud.classList.remove('hidden');
+        this.uiElements.mobileControls.classList.remove('hidden');
         
         this.showWaveAnnounce('第 1 波');
     }
@@ -443,11 +470,13 @@ class Game {
     pauseGame() {
         this.state = Constants.GAME_STATES.PAUSED;
         this.uiElements.pauseScreen.classList.remove('hidden');
+        this.uiElements.mobileControls.classList.add('hidden');
     }
     
     resumeGame() {
         this.state = Constants.GAME_STATES.PLAYING;
         this.uiElements.pauseScreen.classList.add('hidden');
+        this.uiElements.mobileControls.classList.remove('hidden');
     }
     
     restartGame() {
@@ -457,6 +486,7 @@ class Game {
     
     gameOver() {
         this.state = Constants.GAME_STATES.GAMEOVER;
+        this.uiElements.mobileControls.classList.add('hidden');
         
         this.uiElements.finalScore.textContent = Utils.formatScore(this.player.score);
         this.uiElements.finalCombo.textContent = this.player.maxCombo;

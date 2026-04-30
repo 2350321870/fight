@@ -109,8 +109,28 @@ const Utils = {
     },
     
     getRandomPowerUpType() {
-        const types = Object.keys(Constants.POWERUP_TYPES);
-        return Constants.POWERUP_TYPES[this.pickRandom(types)];
+        const types = [
+            { type: 'LIFE', weight: 10 },
+            { type: 'WEAPON', weight: 15 },
+            { type: 'SHIELD', weight: 8 },
+            { type: 'BOMB', weight: 10 },
+            { type: 'SCORE', weight: 12 },
+            { type: 'RAGE', weight: 5 },
+            { type: 'WINGMAN', weight: 4 },
+            { type: 'MAGNET', weight: 6 }
+        ];
+        
+        const totalWeight = types.reduce((sum, t) => sum + t.weight, 0);
+        let random = Math.random() * totalWeight;
+        
+        for (const typeData of types) {
+            random -= typeData.weight;
+            if (random <= 0) {
+                return Constants.POWERUP_TYPES[typeData.type];
+            }
+        }
+        
+        return Constants.POWERUP_TYPES.LIFE;
     },
     
     storage: {
