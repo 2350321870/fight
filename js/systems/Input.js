@@ -174,8 +174,14 @@ class InputSystem {
     }
     
     updateJoystickPosition(clientX, clientY) {
-        let dx = clientX - this.joystick.centerX;
-        let dy = clientY - this.joystick.centerY;
+        if (!this.joystick.element) return;
+        
+        const rect = this.joystick.element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
         
         const distance = Math.sqrt(dx * dx + dy * dy);
         
@@ -237,9 +243,19 @@ class InputSystem {
         if (this.isAnyKeyDown(Constants.KEYS.DOWN)) dy += 1;
         
         if (this.joystick.isActive) {
-            dx = this.joystick.dx;
-            dy = this.joystick.dy;
+            const joystickDx = this.joystick.dx;
+            const joystickDy = this.joystick.dy;
+            
+            if (isFinite(joystickDx) && isFinite(joystickDy) &&
+                (Math.abs(joystickDx) > 0.01 || Math.abs(joystickDy) > 0.01)) {
+                dx = joystickDx;
+                dy = joystickDy;
+            }
         }
+        
+        const epsilon = 0.01;
+        if (Math.abs(dx) < epsilon) dx = 0;
+        if (Math.abs(dy) < epsilon) dy = 0;
         
         if (dx !== 0 && dy !== 0) {
             const norm = 1 / Math.sqrt(2);
