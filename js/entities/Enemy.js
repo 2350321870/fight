@@ -44,6 +44,9 @@ class Enemy extends Entity {
         
         this.movePattern = this.getMovePatternByType();
         
+        this.reappearCount = 0;
+        this.maxReappears = 1;
+        
         if (this.type === 'boss') {
             this.y = -this.height;
             this.targetY = 100;

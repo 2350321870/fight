@@ -226,6 +226,28 @@ class Game {
             }
         }
         
+        for (const playerBullet of this.playerBullets) {
+            if (!playerBullet.isActive) continue;
+            
+            for (const enemyBullet of this.enemyBullets) {
+                if (!enemyBullet.isActive) continue;
+                
+                if (CollisionSystem.checkEntityCollision(playerBullet, enemyBullet, 'circle')) {
+                    if (!playerBullet.isPiercing) {
+                        playerBullet.destroy();
+                    }
+                    enemyBullet.destroy();
+                    
+                    this.createExplosion(
+                        (playerBullet.x + enemyBullet.x) / 2,
+                        (playerBullet.y + enemyBullet.y) / 2,
+                        15
+                    );
+                    break;
+                }
+            }
+        }
+        
         for (const bullet of this.enemyBullets) {
             if (CollisionSystem.checkEnemyBulletVsPlayer(bullet, this.player)) {
                 bullet.destroy();
@@ -264,6 +286,34 @@ class Game {
     }
     
     cleanupEntities() {
+        for (const enemy of this.enemies) {
+            if (!enemy.isActive) continue;
+            
+            if (enemy.type !== 'boss' && 
+                CollisionSystem.isBelowScreen(enemy, Constants.CANVAS_HEIGHT, 50)) {
+                
+                if (enemy.reappearCount < enemy.maxReappears) {
+                    enemy.reappearCount++;
+                    
+                    enemy.y = -enemy.height - Utils.random(50, 100);
+                    enemy.x = Utils.random(
+                        enemy.width / 2, 
+                        Constants.CANVAS_WIDTH - enemy.width / 2
+                    );
+                    
+                    enemy.startX = enemy.x;
+                    enemy.totalDistance = 0;
+                    enemy.phase = Utils.random(0, Math.PI * 2);
+                    enemy.moveTimer = 0;
+                    enemy.dashTimer = 0;
+                    enemy.isDashing = false;
+                    
+                } else {
+                    enemy.destroy();
+                }
+            }
+        }
+        
         this.enemies = this.enemies.filter(e => e.isActive);
         this.playerBullets = this.playerBullets.filter(b => b.isActive);
         this.enemyBullets = this.enemyBullets.filter(b => b.isActive);
