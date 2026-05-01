@@ -1312,22 +1312,20 @@ body {
 }
 
 .pilot-stars {
-    font-size: 10px;
+    font-size: 11px;
     margin-left: 6px;
-    letter-spacing: 1px;
+    white-space: nowrap;
 }
 
-.pilot-stars:not(:empty)::before {
-    content: '';
-}
-
-.pilot-stars .filled {
+.pilot-stars .star-symbol {
     color: #ffcc00;
     text-shadow: 0 0 3px #ffcc00;
+    margin-right: 1px;
 }
 
-.pilot-stars .empty {
-    color: #555;
+.pilot-stars .star-count {
+    color: #ffcc00;
+    font-weight: bold;
 }
 
 .pilot-card .pilot-name {
@@ -1365,16 +1363,18 @@ body {
 
 .detail-stars {
     font-size: 16px;
-    letter-spacing: 2px;
+    white-space: nowrap;
 }
 
-.detail-stars .filled {
+.detail-stars .star-symbol {
     color: #ffcc00;
     text-shadow: 0 0 5px #ffcc00;
+    margin-right: 2px;
 }
 
-.detail-stars .empty {
-    color: #444;
+.detail-stars .star-count {
+    color: #ffcc00;
+    font-weight: bold;
 }
 
 .detail-duplicates {

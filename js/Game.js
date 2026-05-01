@@ -898,15 +898,7 @@ class Game {
         const currentSlot = document.getElementById('currentPilotSlot');
         
         const getStarsHtml = (stars, maxStars) => {
-            let html = '';
-            for (let i = 0; i < maxStars; i++) {
-                if (i < stars) {
-                    html += '<span class="filled">★</span>';
-                } else {
-                    html += '<span class="empty">☆</span>';
-                }
-            }
-            return html;
+            return `<span class="star-symbol">★</span><span class="star-count">${stars}</span>`;
         };
         
         const getAvatarHtml = (pilot) => {
@@ -1032,15 +1024,7 @@ class Game {
         if (!pilot) return;
         
         const getStarsHtml = (stars, maxStars) => {
-            let html = '';
-            for (let i = 0; i < maxStars; i++) {
-                if (i < stars) {
-                    html += '<span class="filled">★</span>';
-                } else {
-                    html += '<span class="empty">☆</span>';
-                }
-            }
-            return html;
+            return `<span class="star-symbol">★</span><span class="star-count">${stars}</span>`;
         };
         
         const isEquipped = gdm.pilot && gdm.pilot.id === pilotId;
