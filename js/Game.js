@@ -897,29 +897,38 @@ class Game {
         const currentPilot = gdm.pilot;
         const currentSlot = document.getElementById('currentPilotSlot');
         
-        const getAvatarHtml = (pilot, size = 60) => {
+        const getAvatarHtml = (pilot) => {
             if (pilot && pilot.avatar) {
                 return `<img src="${pilot.avatar}" alt="${pilot.name}" 
-                    onerror="this.style.display='none'; this.parentElement.querySelector('.avatar-fallback').style.display='block';"
-                    style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
-                    <span class="avatar-fallback" style="display:none; font-size:${size * 0.5}px;">👩‍✈️</span>`;
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span class="avatar-fallback" style="display:none;">👩‍✈️</span>`;
             }
-            return '<span style="font-size:' + (size * 0.5) + 'px;">👩‍✈️</span>';
+            return '<span>👩‍✈️</span>';
         };
         
         if (currentPilot) {
             const statsText = this.getPilotStatsText(currentPilot.stats);
             currentSlot.innerHTML = `
-                <div class="pilot-avatar rarity-${currentPilot.rarity}">${getAvatarHtml(currentPilot, 60)}</div>
+                <div class="pilot-avatar rarity-${currentPilot.rarity}" data-pilot-id="${currentPilot.id}">
+                    ${getAvatarHtml(currentPilot)}
+                </div>
                 <div class="pilot-info">
                     <div class="pilot-name rarity-${currentPilot.rarity}">${currentPilot.name}</div>
                     <div class="pilot-skill">技能: ${currentPilot.skill}</div>
                     <div class="pilot-stats">${statsText}</div>
                 </div>
             `;
+            
+            const currentAvatar = currentSlot.querySelector('.pilot-avatar');
+            if (currentAvatar) {
+                currentAvatar.addEventListener('click', (e) => {
+                    const pilotId = parseInt(e.currentTarget.dataset.pilotId);
+                    this.showPilotDetail(pilotId);
+                });
+            }
         } else {
             currentSlot.innerHTML = `
-                <div class="pilot-avatar"><span style="font-size:28px;">👩‍✈️</span></div>
+                <div class="pilot-avatar"><span>👩‍✈️</span></div>
                 <div class="pilot-info">
                     <div class="pilot-name">无</div>
                     <div class="pilot-skill">-</div>
@@ -939,7 +948,7 @@ class Game {
                 
                 html += `
                     <div class="pilot-card ${selectedClass}" data-pilot-id="${pilot.id}">
-                        <div class="pilot-avatar rarity-${pilot.rarity}">${getAvatarHtml(pilot, 50)}</div>
+                        <div class="pilot-avatar rarity-${pilot.rarity}">${getAvatarHtml(pilot)}</div>
                         <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
                         <div class="pilot-skill">${pilot.skill}</div>
                         <div class="pilot-stats">${statsText}</div>
@@ -951,7 +960,7 @@ class Game {
             pilotGrid.querySelectorAll('.pilot-card').forEach(el => {
                 el.addEventListener('click', (e) => {
                     const pilotId = parseInt(e.currentTarget.dataset.pilotId);
-                    this.equipPilot(pilotId);
+                    this.showPilotDetail(pilotId);
                 });
             });
         }
@@ -985,6 +994,81 @@ class Game {
             gdm.equipPilot(pilotId);
         }
         this.renderPilotScreen();
+    }
+    
+    showPilotDetail(pilotId) {
+        const gdm = this.gameDataManager;
+        const pilot = gdm.inventory.pilots.find(p => p.id === pilotId);
+        if (!pilot) return;
+        
+        const isEquipped = gdm.pilot && gdm.pilot.id === pilotId;
+        const statsText = this.getPilotStatsText(pilot.stats);
+        
+        const rarityNames = { 'R': 'R', 'SR': 'SR', 'SSR': 'SSR', 'UR': 'UR' };
+        const rarityName = rarityNames[pilot.rarity] || 'R';
+        
+        const overlay = document.createElement('div');
+        overlay.className = 'popup-overlay';
+        overlay.id = 'pilotPopup';
+        
+        const popup = document.createElement('div');
+        popup.className = 'pilot-detail-popup';
+        popup.innerHTML = `
+            <div class="pilot-detail-header">
+                <span class="pilot-detail-rarity rarity-${pilot.rarity}">${rarityName}</span>
+                <span class="pilot-detail-name">${pilot.name}</span>
+            </div>
+            <div class="pilot-detail-image">
+                <img src="${pilot.avatar}" alt="${pilot.name}" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-text').style.display='block';">
+                <span class="fallback-text" style="display:none; color:#888; font-size:16px;">暂无图片</span>
+            </div>
+            <div class="pilot-detail-info">
+                <div class="pilot-detail-skill">
+                    <span class="skill-label">技能:</span>
+                    <span class="skill-name">${pilot.skill}</span>
+                </div>
+                <div class="pilot-detail-stats">
+                    <span class="stats-label">属性加成:</span>
+                    <div class="stats-list">${statsText}</div>
+                </div>
+            </div>
+            <div class="pilot-detail-buttons">
+                ${isEquipped ? 
+                    `<button class="popup-btn close-btn" id="pilotUnequipBtn">卸下驾驶员</button>` :
+                    `<button class="popup-btn equip-btn" id="pilotEquipBtn">装备驾驶员</button>`
+                }
+                <button class="popup-btn close-btn" id="pilotCloseBtn">关闭</button>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+        document.body.appendChild(popup);
+        
+        const closePopup = () => {
+            popup.remove();
+            overlay.remove();
+        };
+        
+        overlay.addEventListener('click', closePopup);
+        document.getElementById('pilotCloseBtn').addEventListener('click', closePopup);
+        
+        const equipBtn = document.getElementById('pilotEquipBtn');
+        if (equipBtn) {
+            equipBtn.addEventListener('click', () => {
+                gdm.equipPilot(pilotId);
+                closePopup();
+                this.renderPilotScreen();
+            });
+        }
+        
+        const unequipBtn = document.getElementById('pilotUnequipBtn');
+        if (unequipBtn) {
+            unequipBtn.addEventListener('click', () => {
+                gdm.unequipPilot();
+                closePopup();
+                this.renderPilotScreen();
+            });
+        }
     }
     
     doGachaSingle() {
