@@ -363,11 +363,31 @@ const Constants = {
     },
     
     WEAPON_LEVELS: [
-        { name: 'LV.1', fireRate: 250, bulletCount: 1, spread: 0 },
-        { name: 'LV.2', fireRate: 220, bulletCount: 1, spread: 0 },
-        { name: 'LV.3', fireRate: 200, bulletCount: 2, spread: 15 },
-        { name: 'LV.4', fireRate: 180, bulletCount: 2, spread: 20 },
-        { name: 'LV.5', fireRate: 150, bulletCount: 3, spread: 25 }
+        { name: 'LV.1', fireRate: 250, bulletCount: 1, bulletSpacing: 0 },
+        { name: 'LV.2', fireRate: 235, bulletCount: 1, bulletSpacing: 0 },
+        { name: 'LV.3', fireRate: 220, bulletCount: 1, bulletSpacing: 0 },
+        { name: 'LV.4', fireRate: 210, bulletCount: 1, bulletSpacing: 0 },
+        { name: 'LV.5', fireRate: 200, bulletCount: 1, bulletSpacing: 0 },
+        { name: 'LV.6', fireRate: 190, bulletCount: 2, bulletSpacing: 18 },
+        { name: 'LV.7', fireRate: 180, bulletCount: 2, bulletSpacing: 18 },
+        { name: 'LV.8', fireRate: 170, bulletCount: 2, bulletSpacing: 20 },
+        { name: 'LV.9', fireRate: 165, bulletCount: 2, bulletSpacing: 20 },
+        { name: 'LV.10', fireRate: 160, bulletCount: 2, bulletSpacing: 22 },
+        { name: 'LV.11', fireRate: 155, bulletCount: 3, bulletSpacing: 20 },
+        { name: 'LV.12', fireRate: 150, bulletCount: 3, bulletSpacing: 20 },
+        { name: 'LV.13', fireRate: 145, bulletCount: 3, bulletSpacing: 22 },
+        { name: 'LV.14', fireRate: 140, bulletCount: 3, bulletSpacing: 22 },
+        { name: 'LV.15', fireRate: 135, bulletCount: 3, bulletSpacing: 24 },
+        { name: 'LV.16', fireRate: 130, bulletCount: 4, bulletSpacing: 18 },
+        { name: 'LV.17', fireRate: 125, bulletCount: 4, bulletSpacing: 18 },
+        { name: 'LV.18', fireRate: 120, bulletCount: 4, bulletSpacing: 20 },
+        { name: 'LV.19', fireRate: 115, bulletCount: 4, bulletSpacing: 20 },
+        { name: 'LV.20', fireRate: 110, bulletCount: 4, bulletSpacing: 22 },
+        { name: 'LV.21', fireRate: 105, bulletCount: 5, bulletSpacing: 18 },
+        { name: 'LV.22', fireRate: 100, bulletCount: 5, bulletSpacing: 18 },
+        { name: 'LV.23', fireRate: 95, bulletCount: 5, bulletSpacing: 20 },
+        { name: 'LV.24', fireRate: 90, bulletCount: 5, bulletSpacing: 20 },
+        { name: 'LV.25', fireRate: 80, bulletCount: 5, bulletSpacing: 22 }
     ],
     
     WAVE_CONFIG: [
@@ -385,7 +405,7 @@ const Constants = {
     PLAYER_START_Y: 850,
     PLAYER_INITIAL_LIVES: 3,
     PLAYER_INITIAL_BOMBS: 3,
-    PLAYER_MAX_WEAPON_LEVEL: 5,
+    PLAYER_MAX_WEAPON_LEVEL: 25,
     
     STAR_COUNT: 150,
     STAR_SPEED_MIN: 1,

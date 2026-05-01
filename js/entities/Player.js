@@ -187,18 +187,13 @@ class Player extends Entity {
         const bullets = [];
         const weaponConfig = Constants.WEAPON_LEVELS[this.weaponLevel];
         const bulletCount = weaponConfig.bulletCount;
-        const spread = weaponConfig.spread;
+        const bulletSpacing = weaponConfig.bulletSpacing || 0;
+        
+        const totalWidth = (bulletCount - 1) * bulletSpacing;
+        const startX = this.x - totalWidth / 2;
         
         for (let i = 0; i < bulletCount; i++) {
-            let angle = -90;
-            
-            if (bulletCount === 2) {
-                angle = i === 0 ? -90 - spread : -90 + spread;
-            } else if (bulletCount === 3) {
-                if (i === 0) angle = -90 - spread;
-                else if (i === 1) angle = -90;
-                else angle = -90 + spread;
-            }
+            const bulletX = startX + i * bulletSpacing;
             
             const damageResult = this.calculateDamage();
             let bulletColor = this.bulletColor;
@@ -211,16 +206,15 @@ class Player extends Entity {
                 bulletColor = '#ffff00';
             }
             
-            const radians = Utils.degToRad(angle);
             const bullet = new Bullet(
-                this.x,
+                bulletX,
                 this.y - this.height / 2,
                 this.bulletSpeed,
                 damageResult.damage,
                 bulletColor,
                 true,
-                Math.cos(radians) * this.bulletSpeed,
-                Math.sin(radians) * this.bulletSpeed
+                0,
+                -this.bulletSpeed
             );
             
             if (this.isRage) {

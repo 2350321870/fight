@@ -402,6 +402,40 @@ class GameDataManager {
         };
     }
     
+    sellAllUnequipped() {
+        const equippedIds = new Set();
+        for (const slot in this.equipment) {
+            if (this.equipment[slot]) {
+                equippedIds.add(this.equipment[slot].id);
+            }
+        }
+        
+        const soldItems = [];
+        let totalPrice = 0;
+        
+        for (let i = this.inventory.equipment.length - 1; i >= 0; i--) {
+            const item = this.inventory.equipment[i];
+            if (!equippedIds.has(item.id)) {
+                const sellPrice = this.getSellPrice(item);
+                totalPrice += sellPrice;
+                soldItems.push(item);
+                this.inventory.equipment.splice(i, 1);
+            }
+        }
+        
+        if (soldItems.length > 0) {
+            this.addCurrency(totalPrice);
+            this.saveData();
+        }
+        
+        return {
+            success: true,
+            count: soldItems.length,
+            totalPrice: totalPrice,
+            items: soldItems
+        };
+    }
+    
     getTotalStats() {
         const stats = {
             hp: 0,

@@ -94,6 +94,7 @@ class Game {
         document.getElementById('backFromHelpBtn').addEventListener('click', () => this.showStartScreen());
         
         document.getElementById('backFromEquipBtn').addEventListener('click', () => this.showStartScreen());
+        document.getElementById('sellAllUnequipBtn').addEventListener('click', () => this.doSellAllUnequipped());
         document.getElementById('backFromPilotBtn').addEventListener('click', () => this.showStartScreen());
         document.getElementById('backFromGachaBtn').addEventListener('click', () => this.showStartScreen());
         
@@ -916,6 +917,119 @@ class Game {
                 popup.remove();
             }
         }, 2000);
+    }
+    
+    doSellAllUnequipped() {
+        const gdm = this.gameDataManager;
+        const equippedIds = new Set();
+        for (const slot in gdm.equipment) {
+            if (gdm.equipment[slot]) {
+                equippedIds.add(gdm.equipment[slot].id);
+            }
+        }
+        
+        let unequippedCount = 0;
+        let estimatedTotal = 0;
+        gdm.inventory.equipment.forEach(item => {
+            if (!equippedIds.has(item.id)) {
+                unequippedCount++;
+                estimatedTotal += gdm.getSellPrice(item);
+            }
+        });
+        
+        if (unequippedCount === 0) {
+            this.showInfoPopup('暂无可出售的未装备物品');
+            return;
+        }
+        
+        if (confirm(`确定要出售 ${unequippedCount} 件未装备的物品吗？\n预计获得：${estimatedTotal} 💎`)) {
+            const result = gdm.sellAllUnequipped();
+            if (result.count > 0) {
+                this.showSellAllResultPopup(result);
+            }
+            this.renderEquipmentScreen();
+            this.updateCurrencyDisplay();
+        }
+    }
+    
+    showSellAllResultPopup(result) {
+        if (!result || result.count === 0) return;
+        
+        const popup = document.createElement('div');
+        popup.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ffaa00;
+            border-radius: 15px;
+            padding: 30px 50px;
+            z-index: 2000;
+            text-align: center;
+            animation: sellPopup 2s ease-out forwards;
+            pointer-events: none;
+        `;
+        
+        popup.innerHTML = `
+            <div style="color: #ffaa00; font-size: 20px; font-weight: bold;">一键出售成功！</div>
+            <div style="color: #fff; font-size: 16px; margin: 12px 0;">
+                共出售 ${result.count} 件装备
+            </div>
+            <div style="color: #00ff00; font-size: 26px; font-weight: bold;">
+                +${result.totalPrice} 💎
+            </div>
+        `;
+        
+        if (!document.getElementById('sellPopupStyle')) {
+            const style = document.createElement('style');
+            style.id = 'sellPopupStyle';
+            style.textContent = `
+                @keyframes sellPopup {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                    35% { transform: translate(-50%, -50%) scale(1); }
+                    70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        document.body.appendChild(popup);
+        
+        setTimeout(() => {
+            if (popup.parentNode) {
+                popup.remove();
+            }
+        }, 2000);
+    }
+    
+    showInfoPopup(message) {
+        const popup = document.createElement('div');
+        popup.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #666;
+            border-radius: 10px;
+            padding: 20px 35px;
+            z-index: 2000;
+            text-align: center;
+            color: #aaa;
+            font-size: 15px;
+        `;
+        popup.textContent = message;
+        
+        document.body.appendChild(popup);
+        
+        setTimeout(() => {
+            if (popup.parentNode) {
+                popup.remove();
+            }
+        }, 1500);
     }
     
     getEquipmentStatsHtml(item) {
