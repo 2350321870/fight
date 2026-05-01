@@ -372,11 +372,30 @@ class Game {
             }
         }
         
-        this.enemies = this.enemies.filter(e => e.isActive);
-        this.playerBullets = this.playerBullets.filter(b => b.isActive);
-        this.enemyBullets = this.enemyBullets.filter(b => b.isActive);
-        this.powerUps = this.powerUps.filter(p => p.isActive);
-        this.explosions = this.explosions.filter(e => e.isActive);
+        this.removeInactive(this.enemies);
+        this.removeInactive(this.playerBullets);
+        this.removeInactive(this.enemyBullets);
+        this.removeInactive(this.powerUps);
+        this.removeInactive(this.explosions);
+    }
+    
+    removeInactive(array) {
+        let writeIndex = 0;
+        for (let readIndex = 0; readIndex < array.length; readIndex++) {
+            const item = array[readIndex];
+            if (item.isActive) {
+                if (writeIndex !== readIndex) {
+                    array[writeIndex] = item;
+                }
+                writeIndex++;
+            }
+        }
+        const originalLength = array.length;
+        array.length = writeIndex;
+        
+        for (let i = writeIndex; i < originalLength; i++) {
+            array[i] = null;
+        }
     }
     
     checkWaveComplete() {

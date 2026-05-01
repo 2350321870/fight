@@ -465,7 +465,7 @@ class Enemy extends Entity {
     
     createRingBarrage(playerX, playerY) {
         const bullets = [];
-        const bulletCount = this.type === 'miniboss' ? 12 : 16;
+        const bulletCount = this.type === 'miniboss' ? 24 : 32;
         const speed = this.bulletSpeed * 0.9;
         
         for (let i = 0; i < bulletCount; i++) {
@@ -491,8 +491,8 @@ class Enemy extends Entity {
     
     createSpiralBarrage(playerX, playerY) {
         const bullets = [];
-        const arms = this.type === 'miniboss' ? 2 : 3;
-        const bulletsPerArm = this.type === 'miniboss' ? 4 : 5;
+        const arms = 4;
+        const bulletsPerArm = 8;
         const baseSpeed = this.bulletSpeed * 0.85;
         
         this.spiralAngle += 0.5;
@@ -501,9 +501,9 @@ class Enemy extends Entity {
             const armAngle = this.spiralAngle + (360 / arms) * arm;
             
             for (let i = 0; i < bulletsPerArm; i++) {
-                const angle = armAngle + i * 15;
+                const angle = armAngle + i * 10;
                 const radians = Utils.degToRad(angle);
-                const speed = baseSpeed + i * 0.4;
+                const speed = baseSpeed + i * 0.3;
                 
                 const bullet = new Bullet(
                     this.x,
@@ -525,7 +525,7 @@ class Enemy extends Entity {
     
     createHomingBarrage(playerX, playerY) {
         const bullets = [];
-        const missileCount = this.type === 'miniboss' ? 3 : 4;
+        const missileCount = 5;
         
         for (let i = 0; i < missileCount; i++) {
             const offsetX = (i - 2) * 20;
@@ -557,23 +557,23 @@ class Enemy extends Entity {
     
     createCrossBarrage(playerX, playerY) {
         const bullets = [];
-        const isMiniBoss = this.type === 'miniboss';
-        const linesPerCross = isMiniBoss ? 2 : 3;
-        const bulletsPerLine = isMiniBoss ? 4 : 5;
+        const linesPerCross = 3;
+        const bulletsPerLine = 7;
         const baseSpeed = this.bulletSpeed * 0.95;
         
         const crosses = [
-            { angle1: 45, angle2: 135, color: '#ff0066' }
+            { angle1: 45, angle2: 135, color: '#ff0066' },
+            { angle1: 0, angle2: 90, color: '#ffff00' }
         ];
         
         for (const cross of crosses) {
             for (let line = 0; line < linesPerCross; line++) {
-                const angleOffset1 = cross.angle1 + (line - Math.floor(linesPerCross / 2)) * 12;
-                const angleOffset2 = cross.angle2 + (line - Math.floor(linesPerCross / 2)) * 12;
+                const angleOffset1 = cross.angle1 + (line - 1) * 8;
+                const angleOffset2 = cross.angle2 + (line - 1) * 8;
                 
                 for (let i = 0; i < bulletsPerLine; i++) {
                     const radians1 = Utils.degToRad(angleOffset1);
-                    const speed1 = baseSpeed + i * 0.3;
+                    const speed1 = baseSpeed + i * 0.25;
                     
                     const bullet1 = new Bullet(
                         this.x,
@@ -589,7 +589,7 @@ class Enemy extends Entity {
                     bullets.push(bullet1);
                     
                     const radians2 = Utils.degToRad(angleOffset2);
-                    const speed2 = baseSpeed + i * 0.3;
+                    const speed2 = baseSpeed + i * 0.25;
                     
                     const bullet2 = new Bullet(
                         this.x,
