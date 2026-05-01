@@ -1172,6 +1172,58 @@ class Renderer {
         this.ctx.restore();
     }
     
+    drawHPBar(player) {
+        if (!player || !player.isActive) return;
+        
+        const barWidth = 120;
+        const barHeight = 8;
+        const x = this.width / 2 - barWidth / 2;
+        const y = 55;
+        
+        const currentHP = player.hp || 0;
+        const maxHP = player.maxHpPerLife || 100;
+        const hpPercent = Math.max(0, Math.min(1, currentHP / maxHP));
+        
+        this.ctx.save();
+        
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        this.ctx.fillRect(x - 2, y - 2, barWidth + 4, barHeight + 4);
+        
+        this.ctx.fillStyle = '#333';
+        this.ctx.fillRect(x, y, barWidth, barHeight);
+        
+        let barColor;
+        if (hpPercent > 0.6) {
+            barColor = '#00ff00';
+        } else if (hpPercent > 0.3) {
+            barColor = '#ffff00';
+        } else {
+            barColor = '#ff4400';
+        }
+        
+        const gradient = this.ctx.createLinearGradient(x, y, x + barWidth, y);
+        gradient.addColorStop(0, barColor);
+        gradient.addColorStop(0.5, this.lightenColor(barColor, 30));
+        gradient.addColorStop(1, barColor);
+        
+        this.ctx.fillStyle = gradient;
+        this.ctx.fillRect(x, y, barWidth * hpPercent, barHeight);
+        
+        this.ctx.strokeStyle = '#666';
+        this.ctx.lineWidth = 1;
+        this.ctx.strokeRect(x, y, barWidth, barHeight);
+        
+        this.ctx.shadowColor = barColor;
+        this.ctx.shadowBlur = 8;
+        this.ctx.fillStyle = '#fff';
+        this.ctx.font = 'bold 11px Arial';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText(`HP: ${Math.floor(currentHP)}/${Math.floor(maxHP)}`, this.width / 2, y + barHeight + 14);
+        
+        this.ctx.shadowBlur = 0;
+        this.ctx.restore();
+    }
+    
     lightenColor(hex, percent) {
         const num = parseInt(hex.replace('#', ''), 16);
         const amt = Math.round(2.55 * percent);

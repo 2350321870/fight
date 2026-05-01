@@ -12,12 +12,36 @@ class Player extends Entity {
         
         this.shipType = shipType;
         this.color = shipData.color;
+        this.baseSpeed = shipData.speed;
         this.speed = shipData.speed;
         this.fireRate = shipData.fireRate;
         this.bulletSpeed = shipData.bulletSpeed;
-        this.bulletDamage = shipData.bulletDamage;
+        this.baseBulletDamage = shipData.bulletDamage;
         this.bulletColor = shipData.bulletColor;
         this.maxHp = shipData.maxHp;
+        
+        this.baseStats = { ...shipData.baseStats };
+        
+        this.hp = this.baseStats.hp;
+        this.maxHpPerLife = this.baseStats.hp;
+        
+        this.totalStats = {
+            hp: this.baseStats.hp,
+            atk: this.baseStats.atk,
+            def: this.baseStats.def,
+            critRate: this.baseStats.critRate,
+            critDmg: this.baseStats.critDmg,
+            speed: this.baseSpeed
+        };
+        
+        this.equipment = {
+            weapon: null,
+            armor: null,
+            engine: null,
+            chip: null
+        };
+        
+        this.pilot = null;
         
         this.lives = Constants.PLAYER_INITIAL_LIVES;
         this.bombs = Constants.PLAYER_INITIAL_BOMBS;
@@ -55,6 +79,8 @@ class Player extends Entity {
         
         this.trailParticles = [];
         this.trailTimer = 0;
+        
+        this.recalculateStats();
     }
     
     update(deltaTime, inputSystem) {
@@ -163,16 +189,6 @@ class Player extends Entity {
         const bulletCount = weaponConfig.bulletCount;
         const spread = weaponConfig.spread;
         
-        let actualDamage = this.bulletDamage;
-        if (this.isRage) {
-            actualDamage *= this.rageMultiplier;
-        }
-        
-        let bulletColor = this.bulletColor;
-        if (this.isRage) {
-            bulletColor = '#ff6600';
-        }
-        
         for (let i = 0; i < bulletCount; i++) {
             let angle = -90;
             
@@ -184,12 +200,23 @@ class Player extends Entity {
                 else angle = -90 + spread;
             }
             
+            const damageResult = this.calculateDamage();
+            let bulletColor = this.bulletColor;
+            
+            if (this.isRage) {
+                bulletColor = '#ff6600';
+            }
+            
+            if (damageResult.isCrit) {
+                bulletColor = '#ffff00';
+            }
+            
             const radians = Utils.degToRad(angle);
             const bullet = new Bullet(
                 this.x,
                 this.y - this.height / 2,
                 this.bulletSpeed,
-                actualDamage,
+                damageResult.damage,
                 bulletColor,
                 true,
                 Math.cos(radians) * this.bulletSpeed,
@@ -199,6 +226,11 @@ class Player extends Entity {
             if (this.isRage) {
                 bullet.size = 6;
                 bullet.isPiercing = true;
+            }
+            
+            if (damageResult.isCrit) {
+                bullet.isCrit = true;
+                bullet.size = 5;
             }
             
             bullets.push(bullet);
@@ -290,7 +322,51 @@ class Player extends Entity {
         return bullets;
     }
     
-    takeDamage() {
+    recalculateStats() {
+        this.totalStats = {
+            hp: this.baseStats.hp,
+            atk: this.baseStats.atk,
+            def: this.baseStats.def,
+            critRate: this.baseStats.critRate,
+            critDmg: this.baseStats.critDmg,
+            speed: this.baseSpeed
+        };
+        
+        for (const slot in this.equipment) {
+            const equip = this.equipment[slot];
+            if (equip) {
+                this.addEquipmentStats(equip);
+            }
+        }
+        
+        if (this.pilot) {
+            this.addPilotStats(this.pilot);
+        }
+        
+        this.speed = this.totalStats.speed;
+        this.maxHpPerLife = this.totalStats.hp;
+    }
+    
+    addEquipmentStats(equip) {
+        if (equip.atk) this.totalStats.atk += equip.atk;
+        if (equip.def) this.totalStats.def += equip.def;
+        if (equip.hp) this.totalStats.hp += equip.hp;
+        if (equip.speed) this.totalStats.speed += equip.speed;
+        if (equip.critRate) this.totalStats.critRate += equip.critRate;
+        if (equip.critDmg) this.totalStats.critDmg += equip.critDmg;
+    }
+    
+    addPilotStats(pilot) {
+        const stats = pilot.stats;
+        if (stats.atk) this.totalStats.atk += stats.atk;
+        if (stats.def) this.totalStats.def += stats.def;
+        if (stats.hp) this.totalStats.hp += stats.hp;
+        if (stats.speed) this.totalStats.speed += stats.speed;
+        if (stats.critRate) this.totalStats.critRate += stats.critRate;
+        if (stats.critDmg) this.totalStats.critDmg += stats.critDmg;
+    }
+    
+    takeDamage(baseDamage = 10) {
         if (this.invincible) return false;
         
         if (this.hasShield) {
@@ -304,21 +380,67 @@ class Player extends Entity {
             return false;
         }
         
-        this.lives--;
+        const actualDamage = Math.max(1, baseDamage - this.totalStats.def);
+        this.hp -= actualDamage;
         
-        if (this.lives <= 0) {
-            this.isActive = false;
-            return true;
-        }
-        
-        this.setInvincible();
-        this.downgradeWeapon();
-        
-        if (this.isRage) {
-            this.isRage = false;
+        if (this.hp <= 0) {
+            this.lives--;
+            
+            if (this.lives <= 0) {
+                this.isActive = false;
+                return true;
+            }
+            
+            this.hp = this.maxHpPerLife;
+            this.setInvincible();
+            this.downgradeWeapon();
+            
+            if (this.isRage) {
+                this.isRage = false;
+            }
         }
         
         return false;
+    }
+    
+    calculateDamage() {
+        let baseDamage = this.totalStats.atk + this.baseBulletDamage;
+        
+        if (this.isRage) {
+            baseDamage *= this.rageMultiplier;
+        }
+        
+        const isCrit = Math.random() < this.totalStats.critRate;
+        let finalDamage = baseDamage;
+        
+        if (isCrit) {
+            finalDamage *= this.totalStats.critDmg;
+        }
+        
+        return {
+            damage: Math.floor(finalDamage),
+            isCrit: isCrit
+        };
+    }
+    
+    equipItem(slot, item) {
+        this.equipment[slot] = item;
+        this.recalculateStats();
+    }
+    
+    unequipItem(slot) {
+        this.equipment[slot] = null;
+        this.recalculateStats();
+    }
+    
+    setPilot(pilot) {
+        this.pilot = pilot;
+        this.recalculateStats();
+    }
+    
+    removePilot() {
+        this.pilot = null;
+        this.recalculateStats();
     }
     
     setInvincible(duration = 2000) {

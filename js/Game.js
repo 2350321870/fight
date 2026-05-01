@@ -7,6 +7,8 @@ class Game {
         this.state = Constants.GAME_STATES.MENU;
         this.selectedShipType = 0;
         
+        this.gameDataManager = new GameDataManager();
+        
         this.player = null;
         this.enemies = [];
         this.playerBullets = [];
@@ -31,6 +33,7 @@ class Game {
         
         this.uiElements = this.initUI();
         this.bindEvents();
+        this.updateCurrencyDisplay();
         
         this.init();
     }
@@ -41,6 +44,9 @@ class Game {
             selectScreen: document.getElementById('select-screen'),
             scoresScreen: document.getElementById('scores-screen'),
             helpScreen: document.getElementById('help-screen'),
+            equipmentScreen: document.getElementById('equipment-screen'),
+            pilotScreen: document.getElementById('pilot-screen'),
+            gachaScreen: document.getElementById('gacha-screen'),
             pauseScreen: document.getElementById('pause-screen'),
             gameoverScreen: document.getElementById('gameover-screen'),
             hud: document.getElementById('hud'),
@@ -63,6 +69,9 @@ class Game {
     
     bindEvents() {
         document.getElementById('startBtn').addEventListener('click', () => this.showSelectScreen());
+        document.getElementById('equipmentBtn').addEventListener('click', () => this.showEquipmentScreen());
+        document.getElementById('pilotBtn').addEventListener('click', () => this.showPilotScreen());
+        document.getElementById('gachaBtn').addEventListener('click', () => this.showGachaScreen());
         document.getElementById('scoresBtn').addEventListener('click', () => this.showScoresScreen());
         document.getElementById('helpBtn').addEventListener('click', () => this.showHelpScreen());
         
@@ -80,6 +89,13 @@ class Game {
         document.getElementById('backFromScoresBtn').addEventListener('click', () => this.showStartScreen());
         document.getElementById('backFromHelpBtn').addEventListener('click', () => this.showStartScreen());
         
+        document.getElementById('backFromEquipBtn').addEventListener('click', () => this.showStartScreen());
+        document.getElementById('backFromPilotBtn').addEventListener('click', () => this.showStartScreen());
+        document.getElementById('backFromGachaBtn').addEventListener('click', () => this.showStartScreen());
+        
+        document.getElementById('gachaSingleBtn').addEventListener('click', () => this.doGachaSingle());
+        document.getElementById('gachaTenBtn').addEventListener('click', () => this.doGachaTen());
+        
         document.getElementById('resumeBtn').addEventListener('click', () => this.resumeGame());
         document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
         document.getElementById('quitBtn').addEventListener('click', () => this.showStartScreen());
@@ -87,6 +103,17 @@ class Game {
         document.getElementById('playAgainBtn').addEventListener('click', () => this.restartGame());
         document.getElementById('backToMenuFromOverBtn').addEventListener('click', () => this.showStartScreen());
         document.getElementById('submitScoreBtn').addEventListener('click', () => this.submitScore());
+    }
+    
+    updateCurrencyDisplay() {
+        const currency = this.gameDataManager.currency;
+        const mainDisplay = document.querySelector('#mainCurrency .currency-value');
+        const equipDisplay = document.querySelector('#equipCurrency .currency-value');
+        const gachaDisplay = document.querySelector('#gachaCurrency .currency-value');
+        
+        if (mainDisplay) mainDisplay.textContent = currency;
+        if (equipDisplay) equipDisplay.textContent = currency;
+        if (gachaDisplay) gachaDisplay.textContent = currency;
     }
     
     init() {
@@ -251,13 +278,14 @@ class Game {
         for (const bullet of this.enemyBullets) {
             if (CollisionSystem.checkEnemyBulletVsPlayer(bullet, this.player)) {
                 bullet.destroy();
-                this.player.takeDamage();
+                this.player.takeDamage(bullet.damage);
             }
         }
         
         for (const enemy of this.enemies) {
             if (CollisionSystem.checkEnemyVsPlayer(enemy, this.player)) {
-                this.player.takeDamage();
+                const collisionDamage = enemy.type === 'boss' ? 30 : 20;
+                this.player.takeDamage(collisionDamage);
                 if (enemy.type !== 'boss') {
                     enemy.takeDamage(enemy.hp);
                     this.createExplosion(enemy.x, enemy.y, enemy.width);
@@ -423,6 +451,10 @@ class Game {
         
         this.renderer.drawStatusIndicators(this.player);
         
+        if (this.player) {
+            this.renderer.drawHPBar(this.player);
+        }
+        
         if (this.bombEffect !== null) {
             this.renderer.drawBombEffect(this.bombEffect);
         }
@@ -434,12 +466,33 @@ class Game {
         this.uiElements.startScreen.classList.remove('hidden');
         this.uiElements.hud.classList.add('hidden');
         this.uiElements.mobileControls.classList.add('hidden');
+        this.updateCurrencyDisplay();
     }
     
     showSelectScreen() {
         this.state = Constants.GAME_STATES.SELECT;
         this.hideAllScreens();
         this.uiElements.selectScreen.classList.remove('hidden');
+    }
+    
+    showEquipmentScreen() {
+        this.hideAllScreens();
+        this.uiElements.equipmentScreen.classList.remove('hidden');
+        this.updateCurrencyDisplay();
+        this.renderEquipmentScreen();
+    }
+    
+    showPilotScreen() {
+        this.hideAllScreens();
+        this.uiElements.pilotScreen.classList.remove('hidden');
+        this.renderPilotScreen();
+    }
+    
+    showGachaScreen() {
+        this.hideAllScreens();
+        this.uiElements.gachaScreen.classList.remove('hidden');
+        this.updateCurrencyDisplay();
+        document.getElementById('resultCards').innerHTML = '';
     }
     
     async showScoresScreen() {
@@ -456,6 +509,23 @@ class Game {
         } catch (e) {
             this.uiElements.scoresList.innerHTML = '<p class="loading">无法加载排行榜</p>';
         }
+    }
+    
+    showHelpScreen() {
+        this.hideAllScreens();
+        this.uiElements.helpScreen.classList.remove('hidden');
+    }
+    
+    hideAllScreens() {
+        this.uiElements.startScreen.classList.add('hidden');
+        this.uiElements.selectScreen.classList.add('hidden');
+        this.uiElements.scoresScreen.classList.add('hidden');
+        this.uiElements.helpScreen.classList.add('hidden');
+        this.uiElements.equipmentScreen.classList.add('hidden');
+        this.uiElements.pilotScreen.classList.add('hidden');
+        this.uiElements.gachaScreen.classList.add('hidden');
+        this.uiElements.pauseScreen.classList.add('hidden');
+        this.uiElements.gameoverScreen.classList.add('hidden');
     }
     
     renderScores(scores) {
@@ -477,22 +547,290 @@ class Game {
         this.uiElements.scoresList.innerHTML = html;
     }
     
-    showHelpScreen() {
-        this.hideAllScreens();
-        this.uiElements.helpScreen.classList.remove('hidden');
+    renderEquipmentScreen() {
+        const gdm = this.gameDataManager;
+        
+        ['weapon', 'armor', 'engine', 'chip'].forEach(slot => {
+            const slotElement = document.getElementById(`${slot}Slot`);
+            const equippedItem = gdm.equipment[slot];
+            
+            if (equippedItem) {
+                slotElement.innerHTML = `
+                    <span class="equip-name">${equippedItem.name}</span>
+                    <span class="equip-level">Lv.${equippedItem.level}</span>
+                `;
+                slotElement.className = `slot-item rarity-${equippedItem.rarity}`;
+            } else {
+                slotElement.innerHTML = '<span class="empty-text">空</span>';
+                slotElement.className = 'slot-item';
+            }
+        });
+        
+        const inventoryGrid = document.getElementById('equipInventory');
+        if (gdm.inventory.equipment.length === 0) {
+            inventoryGrid.innerHTML = '<p class="empty-text">暂无装备</p>';
+        } else {
+            let html = '';
+            gdm.inventory.equipment.forEach(item => {
+                const slotInfo = Constants.EQUIPMENT_TYPES[item.slot.toUpperCase()];
+                const icon = slotInfo ? slotInfo.icon : '📦';
+                
+                const isEquipped = gdm.equipment[item.slot] && gdm.equipment[item.slot].id === item.id;
+                const selectedClass = isEquipped ? 'selected' : '';
+                
+                html += `
+                    <div class="inventory-item rarity-${item.rarity} ${selectedClass}" 
+                         data-item-id="${item.id}" data-slot="${item.slot}">
+                        <span class="item-icon">${icon}</span>
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-level">Lv.${item.level}</span>
+                    </div>
+                `;
+            });
+            inventoryGrid.innerHTML = html;
+            
+            inventoryGrid.querySelectorAll('.inventory-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const itemId = parseFloat(e.currentTarget.dataset.itemId);
+                    const slot = e.currentTarget.dataset.slot;
+                    this.showEquipmentDetail(itemId, slot);
+                });
+            });
+        }
     }
     
-    hideAllScreens() {
-        this.uiElements.startScreen.classList.add('hidden');
-        this.uiElements.selectScreen.classList.add('hidden');
-        this.uiElements.scoresScreen.classList.add('hidden');
-        this.uiElements.helpScreen.classList.add('hidden');
-        this.uiElements.pauseScreen.classList.add('hidden');
-        this.uiElements.gameoverScreen.classList.add('hidden');
+    showEquipmentDetail(itemId, slot) {
+        const item = this.gameDataManager.inventory.equipment.find(e => e.id === itemId);
+        if (!item) return;
+        
+        const isEquipped = this.gameDataManager.equipment[slot] && 
+                          this.gameDataManager.equipment[slot].id === itemId;
+        
+        const statsHtml = this.getEquipmentStatsHtml(item);
+        const upgradeCost = item.level * 50;
+        const canUpgrade = item.level < item.maxLevel && this.gameDataManager.currency >= upgradeCost;
+        
+        const overlay = document.createElement('div');
+        overlay.className = 'popup-overlay';
+        overlay.id = 'equipPopup';
+        
+        const popup = document.createElement('div');
+        popup.className = 'item-detail-popup';
+        popup.innerHTML = `
+            <h3>${item.name} <small>Lv.${item.level}/${item.maxLevel}</small></h3>
+            <div class="item-stats">
+                ${statsHtml}
+            </div>
+            <div class="popup-buttons">
+                ${isEquipped ? 
+                    `<button class="popup-btn close-btn" id="unequipBtn">卸下</button>` :
+                    `<button class="popup-btn equip-btn" id="equipBtn">装备</button>`
+                }
+                ${item.level < item.maxLevel ? 
+                    `<button class="popup-btn upgrade-btn" id="upgradeBtn" ${!canUpgrade ? 'style="opacity:0.5"' : ''}>
+                        升级 (${upgradeCost}💎)
+                    </button>` : ''
+                }
+                <button class="popup-btn close-btn" id="closeDetailBtn">关闭</button>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+        document.body.appendChild(popup);
+        
+        const closePopup = () => {
+            popup.remove();
+            overlay.remove();
+        };
+        
+        overlay.addEventListener('click', closePopup);
+        document.getElementById('closeDetailBtn').addEventListener('click', closePopup);
+        
+        const equipBtn = document.getElementById('equipBtn');
+        if (equipBtn) {
+            equipBtn.addEventListener('click', () => {
+                this.gameDataManager.equipItem(slot, itemId);
+                closePopup();
+                this.renderEquipmentScreen();
+                this.updateCurrencyDisplay();
+            });
+        }
+        
+        const unequipBtn = document.getElementById('unequipBtn');
+        if (unequipBtn) {
+            unequipBtn.addEventListener('click', () => {
+                this.gameDataManager.unequipItem(slot);
+                closePopup();
+                this.renderEquipmentScreen();
+            });
+        }
+        
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        if (upgradeBtn && canUpgrade) {
+            upgradeBtn.addEventListener('click', () => {
+                if (this.gameDataManager.upgradeItem(itemId)) {
+                    closePopup();
+                    this.renderEquipmentScreen();
+                    this.updateCurrencyDisplay();
+                }
+            });
+        }
+    }
+    
+    getEquipmentStatsHtml(item) {
+        let html = '';
+        if (item.atk) html += `<div class="stat-row"><span class="stat-name">攻击力</span><span class="stat-value">+${item.atk}</span></div>`;
+        if (item.def) html += `<div class="stat-row"><span class="stat-name">防御力</span><span class="stat-value">+${item.def}</span></div>`;
+        if (item.hp) html += `<div class="stat-row"><span class="stat-name">生命值</span><span class="stat-value">+${item.hp}</span></div>`;
+        if (item.speed) html += `<div class="stat-row"><span class="stat-name">移动速度</span><span class="stat-value">+${item.speed}</span></div>`;
+        if (item.critRate) html += `<div class="stat-row"><span class="stat-name">暴击率</span><span class="stat-value">+${(item.critRate * 100).toFixed(0)}%</span></div>`;
+        if (item.critDmg) html += `<div class="stat-row"><span class="stat-name">暴击伤害</span><span class="stat-value">+${(item.critDmg * 100).toFixed(0)}%</span></div>`;
+        return html || '<p style="color:#666">无属性加成</p>';
+    }
+    
+    renderPilotScreen() {
+        const gdm = this.gameDataManager;
+        const currentPilot = gdm.pilot;
+        const currentSlot = document.getElementById('currentPilotSlot');
+        
+        if (currentPilot) {
+            const statsText = this.getPilotStatsText(currentPilot.stats);
+            currentSlot.innerHTML = `
+                <div class="pilot-avatar rarity-${currentPilot.rarity}">👩‍✈️</div>
+                <div class="pilot-info">
+                    <div class="pilot-name rarity-${currentPilot.rarity}">${currentPilot.name}</div>
+                    <div class="pilot-skill">技能: ${currentPilot.skill}</div>
+                    <div class="pilot-stats">${statsText}</div>
+                </div>
+            `;
+        } else {
+            currentSlot.innerHTML = `
+                <div class="pilot-avatar">👩‍✈️</div>
+                <div class="pilot-info">
+                    <div class="pilot-name">无</div>
+                    <div class="pilot-skill">-</div>
+                </div>
+            `;
+        }
+        
+        const pilotGrid = document.getElementById('pilotInventory');
+        if (gdm.inventory.pilots.length === 0) {
+            pilotGrid.innerHTML = '<p class="empty-text">暂无驾驶员，快去招募吧！</p>';
+        } else {
+            let html = '';
+            gdm.inventory.pilots.forEach(pilot => {
+                const isEquipped = currentPilot && currentPilot.id === pilot.id;
+                const selectedClass = isEquipped ? 'selected' : '';
+                const statsText = this.getPilotStatsShort(pilot.stats);
+                
+                html += `
+                    <div class="pilot-card ${selectedClass}" data-pilot-id="${pilot.id}">
+                        <div class="pilot-avatar rarity-${pilot.rarity}">👩‍✈️</div>
+                        <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
+                        <div class="pilot-skill">${pilot.skill}</div>
+                        <div class="pilot-stats">${statsText}</div>
+                    </div>
+                `;
+            });
+            pilotGrid.innerHTML = html;
+            
+            pilotGrid.querySelectorAll('.pilot-card').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const pilotId = parseInt(e.currentTarget.dataset.pilotId);
+                    this.equipPilot(pilotId);
+                });
+            });
+        }
+    }
+    
+    getPilotStatsText(stats) {
+        let text = '';
+        if (stats.atk) text += `<span class="pilot-stat">攻击+${stats.atk}</span>`;
+        if (stats.def) text += `<span class="pilot-stat">防御+${stats.def}</span>`;
+        if (stats.hp) text += `<span class="pilot-stat">生命+${stats.hp}</span>`;
+        if (stats.speed) text += `<span class="pilot-stat">速度+${stats.speed}</span>`;
+        if (stats.critRate) text += `<span class="pilot-stat">暴击+${(stats.critRate * 100).toFixed(0)}%</span>`;
+        if (stats.critDmg) text += `<span class="pilot-stat">暴伤+${(stats.critDmg * 100).toFixed(0)}%</span>`;
+        return text;
+    }
+    
+    getPilotStatsShort(stats) {
+        let text = '';
+        if (stats.atk) text += `攻${stats.atk} `;
+        if (stats.def) text += `防${stats.def} `;
+        if (stats.hp) text += `血${stats.hp} `;
+        if (stats.critRate) text += `暴${(stats.critRate * 100).toFixed(0)}%`;
+        return text.trim();
+    }
+    
+    equipPilot(pilotId) {
+        const gdm = this.gameDataManager;
+        if (gdm.pilot && gdm.pilot.id === pilotId) {
+            gdm.unequipPilot();
+        } else {
+            gdm.equipPilot(pilotId);
+        }
+        this.renderPilotScreen();
+    }
+    
+    doGachaSingle() {
+        const gdm = this.gameDataManager;
+        if (gdm.currency < Constants.GACHA_COST.single) {
+            alert('钻石不足！');
+            return;
+        }
+        
+        const pilot = gdm.gachaSingle();
+        if (!pilot) {
+            alert('钻石不足！');
+            return;
+        }
+        
+        this.updateCurrencyDisplay();
+        this.renderGachaResults([pilot]);
+    }
+    
+    doGachaTen() {
+        const gdm = this.gameDataManager;
+        if (gdm.currency < Constants.GACHA_COST.ten) {
+            alert('钻石不足！');
+            return;
+        }
+        
+        const results = gdm.gachaTen();
+        if (!results) {
+            alert('钻石不足！');
+            return;
+        }
+        
+        this.updateCurrencyDisplay();
+        this.renderGachaResults(results);
+    }
+    
+    renderGachaResults(results) {
+        const resultCards = document.getElementById('resultCards');
+        resultCards.innerHTML = '';
+        
+        results.forEach((pilot, index) => {
+            setTimeout(() => {
+                const card = document.createElement('div');
+                const newBadge = pilot.isNew ? 'new-badge' : '';
+                card.className = `gacha-card rarity-${pilot.rarity} ${newBadge}`;
+                card.innerHTML = `
+                    <div class="pilot-avatar rarity-${pilot.rarity}">👩‍✈️</div>
+                    <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
+                    <div class="pilot-skill">${pilot.skill}</div>
+                `;
+                resultCards.appendChild(card);
+            }, index * 300);
+        });
     }
     
     startGame() {
         this.player = new Player(this.selectedShipType);
+        
+        this.gameDataManager.applyToPlayer(this.player);
+        
         this.enemies = [];
         this.playerBullets = [];
         this.enemyBullets = [];
