@@ -6,36 +6,38 @@ class CollisionSystem {
                rect1.y + rect1.height > rect2.y;
     }
     
-    static checkCircle(circle1, circle2) {
+    static checkCircleFast(circle1, circle2) {
         const dx = circle1.x - circle2.x;
         const dy = circle1.y - circle2.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        return distance < circle1.radius + circle2.radius;
+        const radiusSum = circle1.radius + circle2.radius;
+        const radiusSumSq = radiusSum * radiusSum;
+        const distSq = dx * dx + dy * dy;
+        return distSq < radiusSumSq;
+    }
+    
+    static checkCircle(circle1, circle2) {
+        return CollisionSystem.checkCircleFast(circle1, circle2);
     }
     
     static checkEntityCircle(entity1, entity2) {
-        const radius1 = Math.min(entity1.width, entity1.height) / 2;
-        const radius2 = Math.min(entity2.width, entity2.height) / 2;
-        return CollisionSystem.checkCircle(
-            { x: entity1.x, y: entity1.y, radius: radius1 * 0.8 },
-            { x: entity2.x, y: entity2.y, radius: radius2 * 0.8 }
+        const radius1 = Math.min(entity1.width, entity1.height) / 2 * 0.8;
+        const radius2 = Math.min(entity2.width, entity2.height) / 2 * 0.8;
+        return CollisionSystem.checkCircleFast(
+            { x: entity1.x, y: entity1.y, radius: radius1 },
+            { x: entity2.x, y: entity2.y, radius: radius2 }
         );
     }
     
     static checkEntityAABB(entity1, entity2) {
-        const rect1 = {
-            x: entity1.x - entity1.width / 2,
-            y: entity1.y - entity1.height / 2,
-            width: entity1.width,
-            height: entity1.height
-        };
-        const rect2 = {
-            x: entity2.x - entity2.width / 2,
-            y: entity2.y - entity2.height / 2,
-            width: entity2.width,
-            height: entity2.height
-        };
-        return CollisionSystem.checkAABB(rect1, rect2);
+        const halfW1 = entity1.width / 2;
+        const halfH1 = entity1.height / 2;
+        const halfW2 = entity2.width / 2;
+        const halfH2 = entity2.height / 2;
+        
+        return entity1.x - halfW1 < entity2.x + halfW2 &&
+               entity1.x + halfW1 > entity2.x - halfW2 &&
+               entity1.y - halfH1 < entity2.y + halfH2 &&
+               entity1.y + halfH1 > entity2.y - halfH2;
     }
     
     static checkEntityCollision(entity1, entity2, method = 'circle') {
@@ -49,24 +51,24 @@ class CollisionSystem {
         if (!bullet.isActive || !enemy.isActive) return false;
         if (!bullet.isPlayerBullet) return false;
         
-        return CollisionSystem.checkEntityCollision(bullet, enemy, 'AABB');
+        return CollisionSystem.checkEntityAABB(bullet, enemy);
     }
     
     static checkEnemyBulletVsPlayer(enemyBullet, player) {
         if (!enemyBullet.isActive || !player.isActive) return false;
         if (enemyBullet.isPlayerBullet) return false;
         
-        return CollisionSystem.checkEntityCollision(enemyBullet, player, 'circle');
+        return CollisionSystem.checkEntityCircle(enemyBullet, player);
     }
     
     static checkEnemyVsPlayer(enemy, player) {
         if (!enemy.isActive || !player.isActive) return false;
-        return CollisionSystem.checkEntityCollision(enemy, player, 'circle');
+        return CollisionSystem.checkEntityCircle(enemy, player);
     }
     
     static checkPowerUpVsPlayer(powerUp, player) {
         if (!powerUp.isActive || !player.isActive) return false;
-        return CollisionSystem.checkEntityCollision(powerUp, player, 'circle');
+        return CollisionSystem.checkEntityCircle(powerUp, player);
     }
     
     static isOutOfBounds(entity, canvasWidth, canvasHeight, padding = 50) {
