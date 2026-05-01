@@ -1,12 +1,13 @@
 class Player extends Entity {
     constructor(shipType = 0) {
         const shipData = Constants.SHIP_TYPES[shipType] || Constants.SHIP_TYPES[0];
+        const playerDims = Constants.PLAYER_DIMENSIONS;
         
         super(
             Constants.PLAYER_START_X,
             Constants.PLAYER_START_Y,
-            40,
-            50
+            playerDims.WIDTH,
+            playerDims.HEIGHT
         );
         
         this.shipType = shipType;
