@@ -3,7 +3,7 @@ class Enemy extends Entity {
         const enemyData = Constants.ENEMY_TYPES[type] || Constants.ENEMY_TYPES.SMALL;
         
         const isBoss = type === 'BOSS';
-        const scaling = this.getScaling(type, waveIndex);
+        const scaling = Enemy.getScaling(type, waveIndex);
         
         const scaledHp = Math.floor(enemyData.hp * scaling.hp);
         const scaledSpeed = enemyData.speed * scaling.speed;
@@ -15,12 +15,10 @@ class Enemy extends Entity {
             ? Math.max(300, enemyData.fireRate * Math.max(0.7, 1 - (scaling.hp - 1) * 0.05))
             : enemyData.fireRate;
         
-        super(
-            x || Utils.random(enemyData.width / 2, Constants.CANVAS_WIDTH - enemyData.width / 2),
-            y || -50,
-            enemyData.width,
-            enemyData.height
-        );
+        const startX = x || Utils.random(enemyData.width / 2, Constants.CANVAS_WIDTH - enemyData.width / 2);
+        const startY = y || -50;
+        
+        super(startX, startY, enemyData.width, enemyData.height);
         
         this.type = enemyData.name;
         this.hp = scaledHp;
@@ -71,7 +69,7 @@ class Enemy extends Entity {
         }
     }
     
-    getScaling(type, waveIndex) {
+    static getScaling(type, waveIndex) {
         const isBoss = type === 'BOSS';
         const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
         
