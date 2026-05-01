@@ -109,8 +109,64 @@ const Utils = {
     },
     
     getRandomPowerUpType() {
-        const types = Object.keys(Constants.POWERUP_TYPES);
-        return Constants.POWERUP_TYPES[this.pickRandom(types)];
+        const types = [
+            { type: 'LIFE', weight: 10 },
+            { type: 'WEAPON', weight: 15 },
+            { type: 'SHIELD', weight: 8 },
+            { type: 'BOMB', weight: 10 },
+            { type: 'SCORE', weight: 12 },
+            { type: 'RAGE', weight: 5 },
+            { type: 'WINGMAN', weight: 4 },
+            { type: 'MAGNET', weight: 6 }
+        ];
+        
+        const totalWeight = types.reduce((sum, t) => sum + t.weight, 0);
+        let random = Math.random() * totalWeight;
+        
+        for (const typeData of types) {
+            random -= typeData.weight;
+            if (random <= 0) {
+                return Constants.POWERUP_TYPES[typeData.type];
+            }
+        }
+        
+        return Constants.POWERUP_TYPES.LIFE;
+    },
+    
+    getRandomEquipmentSlot() {
+        const slots = ['weapon', 'armor', 'engine', 'chip'];
+        return this.pickRandom(slots);
+    },
+    
+    getRandomRarityFromConfig(rarityConfig) {
+        const roll = Math.random();
+        let cumulative = 0;
+        
+        for (const rarity in rarityConfig) {
+            if (rarityConfig[rarity] <= 0) continue;
+            
+            cumulative += rarityConfig[rarity];
+            if (roll <= cumulative) {
+                return rarity;
+            }
+        }
+        
+        return 'COMMON';
+    },
+    
+    getEquipmentBySlotAndRarity(slot, rarity) {
+        const slotUpper = slot.toUpperCase();
+        if (!Constants.EQUIPMENT_DATA[slotUpper]) {
+            return null;
+        }
+        
+        let equipments = Constants.EQUIPMENT_DATA[slotUpper].filter(e => e.rarity === rarity);
+        
+        if (equipments.length === 0) {
+            equipments = Constants.EQUIPMENT_DATA[slotUpper].filter(e => e.rarity === 'COMMON');
+        }
+        
+        return equipments.length > 0 ? this.deepClone(this.pickRandom(equipments)) : null;
     },
     
     storage: {
