@@ -247,6 +247,65 @@ const Constants = {
             color: '#ff00aa',
             symbol: '磁',
             duration: 8000
+        },
+        EQUIPMENT_BOX: {
+            name: 'equipmentBox',
+            color: '#ffaa00',
+            symbol: '箱',
+            duration: 0
+        }
+    },
+    
+    EQUIPMENT_DROP_CONFIG: {
+        SMALL: {
+            dropChance: 0.08,
+            rarities: {
+                COMMON: 0.85,
+                GREEN: 0.15,
+                BLUE: 0,
+                PURPLE: 0,
+                ORANGE: 0
+            }
+        },
+        MEDIUM: {
+            dropChance: 0.12,
+            rarities: {
+                COMMON: 0.5,
+                GREEN: 0.35,
+                BLUE: 0.15,
+                PURPLE: 0,
+                ORANGE: 0
+            }
+        },
+        LARGE: {
+            dropChance: 0.2,
+            rarities: {
+                COMMON: 0.25,
+                GREEN: 0.4,
+                BLUE: 0.25,
+                PURPLE: 0.1,
+                ORANGE: 0
+            }
+        },
+        BOSS: {
+            dropChance: 1,
+            rarities: {
+                COMMON: 0,
+                GREEN: 0,
+                BLUE: 0.1,
+                PURPLE: 0.6,
+                ORANGE: 0.3
+            },
+            dropCount: [2, 3]
+        }
+    },
+    
+    WAVE_REWARD_CONFIG: {
+        everyNthWave: 5,
+        reward: {
+            type: 'equipmentBox',
+            count: 1,
+            guaranteedRarity: 'BLUE'
         }
     },
     

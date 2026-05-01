@@ -244,6 +244,23 @@ class Game {
                             const powerUp = new PowerUp(null, enemy.x, enemy.y);
                             this.powerUps.push(powerUp);
                         }
+                        
+                        if (enemy.shouldDropEquipment()) {
+                            const dropCount = enemy.getEquipmentDropCount();
+                            for (let i = 0; i < dropCount; i++) {
+                                const rarity = enemy.getEquipmentDropRarity();
+                                const offsetX = Utils.random(-40, 40);
+                                const offsetY = Utils.random(-20, 20);
+                                
+                                const equipBox = new PowerUp(
+                                    Constants.POWERUP_TYPES.EQUIPMENT_BOX,
+                                    enemy.x + offsetX,
+                                    enemy.y + offsetY,
+                                    { rarity: rarity }
+                                );
+                                this.powerUps.push(equipBox);
+                            }
+                        }
                     }
                     
                     if (!bullet.isPiercing) {
@@ -307,7 +324,11 @@ class Game {
             }
             
             if (CollisionSystem.checkPowerUpVsPlayer(powerUp, this.player)) {
-                powerUp.applyEffect(this.player);
+                if (powerUp.name === 'equipmentBox') {
+                    this.collectEquipmentBox(powerUp);
+                } else {
+                    powerUp.applyEffect(this.player);
+                }
                 powerUp.destroy();
             }
         }
@@ -359,12 +380,37 @@ class Game {
         this.waveIndex++;
         this.level = Math.floor(this.waveIndex / Constants.WAVE_CONFIG.length) + 1;
         
+        this.giveWaveReward();
+        
         const waveConfig = Constants.WAVE_CONFIG[this.waveIndex % Constants.WAVE_CONFIG.length];
         this.enemiesRemaining = waveConfig.enemies.reduce((sum, e) => sum + e.count, 0);
         this.spawnDelay = waveConfig.delay;
         this.lastSpawnTime = 0;
         
         this.showWaveAnnounce(`第 ${this.waveIndex + 1} 波`);
+    }
+    
+    giveWaveReward() {
+        const rewardConfig = Constants.WAVE_REWARD_CONFIG;
+        if ((this.waveIndex + 1) % rewardConfig.everyNthWave !== 0) {
+            return;
+        }
+        
+        const reward = rewardConfig.reward;
+        if (reward.type === 'equipmentBox') {
+            for (let i = 0; i < reward.count; i++) {
+                const rarity = reward.guaranteedRarity || 'BLUE';
+                const slot = Utils.getRandomEquipmentSlot();
+                const equipment = Utils.getEquipmentBySlotAndRarity(slot, rarity);
+                
+                if (equipment) {
+                    const newItem = this.gameDataManager.addEquipment(slot, equipment);
+                    setTimeout(() => {
+                        this.showEquipmentGainPopup(newItem);
+                    }, i * 500);
+                }
+            }
+        }
     }
     
     showWaveAnnounce(text) {
@@ -400,6 +446,88 @@ class Game {
         for (const bullet of this.enemyBullets) {
             bullet.destroy();
         }
+    }
+    
+    collectEquipmentBox(powerUp) {
+        const rarity = powerUp.extraData && powerUp.extraData.rarity ? 
+                       powerUp.extraData.rarity : 'COMMON';
+        
+        const slot = Utils.getRandomEquipmentSlot();
+        const equipment = Utils.getEquipmentBySlotAndRarity(slot, rarity);
+        
+        if (equipment) {
+            const newItem = this.gameDataManager.addEquipment(slot, equipment);
+            this.showEquipmentGainPopup(newItem);
+        }
+    }
+    
+    showEquipmentGainPopup(item) {
+        if (!item) return;
+        
+        const rarityColors = {
+            'COMMON': '#aaa',
+            'GREEN': '#00ff00',
+            'BLUE': '#00aaff',
+            'PURPLE': '#aa00ff',
+            'ORANGE': '#ff6600'
+        };
+        const rarityNames = {
+            'COMMON': '普通',
+            'GREEN': '精良',
+            'BLUE': '稀有',
+            'PURPLE': '史诗',
+            'ORANGE': '传说'
+        };
+        
+        const color = rarityColors[item.rarity] || '#aaa';
+        const rarityName = rarityNames[item.rarity] || '';
+        
+        console.log(`🎁 获得装备: ${item.name} [${rarityName}]`);
+        
+        const popup = document.createElement('div');
+        popup.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid ${color};
+            border-radius: 15px;
+            padding: 25px 40px;
+            z-index: 1000;
+            text-align: center;
+            animation: equipmentPopup 2.5s ease-out forwards;
+            pointer-events: none;
+        `;
+        
+        popup.innerHTML = `
+            <div style="color: ${color}; font-size: 16px; margin-bottom: 5px;">获得装备</div>
+            <div style="color: ${color}; font-size: 24px; font-weight: bold;">${item.name}</div>
+            <div style="color: #888; font-size: 12px; margin-top: 5px;">[${rarityName}]</div>
+        `;
+        
+        if (!document.getElementById('equipPopupStyle')) {
+            const style = document.createElement('style');
+            style.id = 'equipPopupStyle';
+            style.textContent = `
+                @keyframes equipmentPopup {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                    25% { transform: translate(-50%, -50%) scale(1); }
+                    75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -60%) scale(0.8); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        document.body.appendChild(popup);
+        
+        setTimeout(() => {
+            if (popup.parentNode) {
+                popup.remove();
+            }
+        }, 2500);
     }
     
     updateHUD() {

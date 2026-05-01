@@ -351,6 +351,36 @@ class Enemy extends Entity {
         
         return Utils.chance(dropChance);
     }
+    
+    shouldDropEquipment() {
+        const typeUpper = this.type.toUpperCase();
+        const config = Constants.EQUIPMENT_DROP_CONFIG[typeUpper];
+        
+        if (!config) {
+            return false;
+        }
+        
+        return Utils.chance(config.dropChance);
+    }
+    
+    getEquipmentDropCount() {
+        if (this.type === 'boss') {
+            const config = Constants.EQUIPMENT_DROP_CONFIG.BOSS;
+            return Utils.randomInt(config.dropCount[0], config.dropCount[1]);
+        }
+        return 1;
+    }
+    
+    getEquipmentDropRarity() {
+        const typeUpper = this.type.toUpperCase();
+        const config = Constants.EQUIPMENT_DROP_CONFIG[typeUpper];
+        
+        if (!config) {
+            return 'COMMON';
+        }
+        
+        return Utils.getRandomRarityFromConfig(config.rarities);
+    }
 }
 
 if (typeof module !== 'undefined' && module.exports) {
