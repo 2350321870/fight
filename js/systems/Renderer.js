@@ -70,18 +70,19 @@ class Renderer {
     }
     
     drawEntity(entity) {
-        if (!entity.isActive) return;
+        if (!entity || !entity.isActive) return;
         entity.draw(this.ctx);
     }
     
     drawEntities(entities) {
+        if (!entities) return;
         for (const entity of entities) {
             this.drawEntity(entity);
         }
     }
     
     drawPlayer(player) {
-        if (!player.isActive) return;
+        if (!player || !player.isActive) return;
         
         const x = player.x;
         const y = player.y;
@@ -522,7 +523,7 @@ class Renderer {
     }
     
     drawEnemy(enemy) {
-        if (!enemy.isActive) return;
+        if (!enemy || !enemy.isActive) return;
         
         const x = enemy.x;
         const y = enemy.y;
@@ -733,7 +734,7 @@ class Renderer {
     }
     
     drawBullet(bullet) {
-        if (!bullet.isActive) return;
+        if (!bullet || !bullet.isActive) return;
         
         const x = bullet.x;
         const y = bullet.y;
@@ -827,7 +828,7 @@ class Renderer {
     }
     
     drawPowerUp(powerUp) {
-        if (!powerUp.isActive) return;
+        if (!powerUp || !powerUp.isActive) return;
         
         const x = powerUp.x;
         const y = powerUp.y + (powerUp.floatOffset || 0);
@@ -907,7 +908,7 @@ class Renderer {
     }
     
     drawExplosion(explosion) {
-        if (!explosion.isActive) return;
+        if (!explosion || !explosion.isActive) return;
         
         const x = explosion.x;
         const y = explosion.y;

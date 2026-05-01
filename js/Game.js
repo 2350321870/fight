@@ -381,21 +381,19 @@ class Game {
     
     removeInactive(array) {
         let writeIndex = 0;
-        for (let readIndex = 0; readIndex < array.length; readIndex++) {
+        const originalLength = array.length;
+        
+        for (let readIndex = 0; readIndex < originalLength; readIndex++) {
             const item = array[readIndex];
-            if (item.isActive) {
+            if (item && item.isActive) {
                 if (writeIndex !== readIndex) {
                     array[writeIndex] = item;
                 }
                 writeIndex++;
             }
         }
-        const originalLength = array.length;
-        array.length = writeIndex;
         
-        for (let i = writeIndex; i < originalLength; i++) {
-            array[i] = null;
-        }
+        array.length = writeIndex;
     }
     
     checkWaveComplete() {
