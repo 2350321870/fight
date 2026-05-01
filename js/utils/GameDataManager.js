@@ -123,6 +123,8 @@ class GameDataManager {
             this.addCurrency(refund);
         } else {
             pilot.duplicates = 0;
+            pilot.level = 1;
+            pilot.stars = 0;
             this.inventory.pilots.push(pilot);
         }
         
@@ -143,6 +145,127 @@ class GameDataManager {
     unequipPilot() {
         this.pilot = null;
         this.saveData();
+    }
+    
+    getPilotUpgradeCost(pilot) {
+        if (!pilot || pilot.level >= Constants.PILOT_MAX_LEVEL) {
+            return null;
+        }
+        const config = Constants.PILOT_UPGRADE_CONFIG;
+        const baseCost = config.baseCost[pilot.rarity] || 20;
+        const cost = Math.floor(baseCost * Math.pow(config.costMultiplier, pilot.level - 1));
+        return Math.max(cost, baseCost);
+    }
+    
+    getPilotPromoteCost(pilot) {
+        if (!pilot || pilot.stars >= Constants.PILOT_MAX_STARS) {
+            return null;
+        }
+        const config = Constants.PILOT_PROMOTE_CONFIG;
+        const baseCost = config.baseCost[pilot.rarity] || 100;
+        const pilotCost = pilot.stars + 1;
+        const diamondCost = Math.floor(baseCost * Math.pow(config.costPerStar, pilot.stars));
+        
+        return {
+            pilotsNeeded: pilotCost,
+            diamondsNeeded: Math.max(diamondCost, baseCost)
+        };
+    }
+    
+    getPilotTotalStats(pilot) {
+        if (!pilot) {
+            return { hp: 0, atk: 0, def: 0, speed: 0, critRate: 0, critDmg: 0 };
+        }
+        
+        const baseStats = pilot.stats || {};
+        const level = pilot.level || 1;
+        const stars = pilot.stars || 0;
+        
+        const upgradeConfig = Constants.PILOT_UPGRADE_CONFIG;
+        const promoteConfig = Constants.PILOT_PROMOTE_CONFIG;
+        const rarityMultiplier = upgradeConfig.rarityMultiplier[pilot.rarity] || 1;
+        
+        const levelBonus = 1 + (level - 1) * upgradeConfig.statBonusPerLevel * rarityMultiplier;
+        const starBonus = 1 + stars * promoteConfig.statBonusPerStar * rarityMultiplier;
+        const totalMultiplier = levelBonus * starBonus;
+        
+        return {
+            hp: baseStats.hp ? Math.floor(baseStats.hp * totalMultiplier) : 0,
+            atk: baseStats.atk ? Math.floor(baseStats.atk * totalMultiplier) : 0,
+            def: baseStats.def ? Math.floor(baseStats.def * totalMultiplier) : 0,
+            speed: baseStats.speed ? parseFloat((baseStats.speed * totalMultiplier).toFixed(1)) : 0,
+            critRate: baseStats.critRate ? parseFloat((baseStats.critRate * totalMultiplier).toFixed(4)) : 0,
+            critDmg: baseStats.critDmg ? parseFloat((baseStats.critDmg * totalMultiplier).toFixed(4)) : 0
+        };
+    }
+    
+    upgradePilot(pilotId) {
+        const pilot = this.inventory.pilots.find(p => p.id === pilotId);
+        if (!pilot || pilot.level >= Constants.PILOT_MAX_LEVEL) {
+            return { success: false, reason: 'pilot_not_found_or_max_level' };
+        }
+        
+        const cost = this.getPilotUpgradeCost(pilot);
+        if (!cost || !this.spendCurrency(cost)) {
+            return { success: false, reason: 'not_enough_diamonds', cost: cost };
+        }
+        
+        pilot.level++;
+        this.saveData();
+        
+        if (this.pilot && this.pilot.id === pilotId) {
+            this.pilot = pilot;
+            this.saveData();
+        }
+        
+        return {
+            success: true,
+            pilot: pilot,
+            previousLevel: pilot.level - 1,
+            newLevel: pilot.level
+        };
+    }
+    
+    promotePilot(pilotId) {
+        const pilot = this.inventory.pilots.find(p => p.id === pilotId);
+        if (!pilot || pilot.stars >= Constants.PILOT_MAX_STARS) {
+            return { success: false, reason: 'pilot_not_found_or_max_stars' };
+        }
+        
+        const cost = this.getPilotPromoteCost(pilot);
+        if (!cost) {
+            return { success: false, reason: 'pilot_not_found_or_max_stars' };
+        }
+        
+        const availableDuplicates = pilot.duplicates || 0;
+        if (availableDuplicates < cost.pilotsNeeded) {
+            return {
+                success: false,
+                reason: 'not_enough_duplicate_pilots',
+                pilotsNeeded: cost.pilotsNeeded,
+                pilotsAvailable: availableDuplicates
+            };
+        }
+        
+        if (!this.spendCurrency(cost.diamondsNeeded)) {
+            return { success: false, reason: 'not_enough_diamonds', cost: cost.diamondsNeeded };
+        }
+        
+        pilot.duplicates -= cost.pilotsNeeded;
+        pilot.stars++;
+        this.saveData();
+        
+        if (this.pilot && this.pilot.id === pilotId) {
+            this.pilot = pilot;
+            this.saveData();
+        }
+        
+        return {
+            success: true,
+            pilot: pilot,
+            previousStars: pilot.stars - 1,
+            newStars: pilot.stars
+        };
     }
     
     getRandomEquipment(slot) {
@@ -285,7 +408,7 @@ class GameDataManager {
         }
         
         if (this.pilot) {
-            const pStats = this.pilot.stats;
+            const pStats = this.getPilotTotalStats(this.pilot);
             if (pStats.hp) stats.hp += pStats.hp;
             if (pStats.atk) stats.atk += pStats.atk;
             if (pStats.def) stats.def += pStats.def;

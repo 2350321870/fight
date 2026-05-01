@@ -897,6 +897,18 @@ class Game {
         const currentPilot = gdm.pilot;
         const currentSlot = document.getElementById('currentPilotSlot');
         
+        const getStarsHtml = (stars, maxStars) => {
+            let html = '';
+            for (let i = 0; i < maxStars; i++) {
+                if (i < stars) {
+                    html += '<span class="filled">★</span>';
+                } else {
+                    html += '<span class="empty">☆</span>';
+                }
+            }
+            return html;
+        };
+        
         const getAvatarHtml = (pilot) => {
             if (pilot && pilot.avatar) {
                 return `<img src="${pilot.avatar}" alt="${pilot.name}" 
@@ -907,13 +919,22 @@ class Game {
         };
         
         if (currentPilot) {
-            const statsText = this.getPilotStatsText(currentPilot.stats);
+            const totalStats = gdm.getPilotTotalStats(currentPilot);
+            const statsText = this.getPilotStatsText(totalStats);
+            const pilotLevel = currentPilot.level || 1;
+            const pilotStars = currentPilot.stars || 0;
+            const starsHtml = getStarsHtml(pilotStars, Constants.PILOT_MAX_STARS);
+            
             currentSlot.innerHTML = `
                 <div class="pilot-avatar rarity-${currentPilot.rarity}" data-pilot-id="${currentPilot.id}">
                     ${getAvatarHtml(currentPilot)}
                 </div>
                 <div class="pilot-info">
-                    <div class="pilot-name rarity-${currentPilot.rarity}">${currentPilot.name}</div>
+                    <div class="pilot-name rarity-${currentPilot.rarity}">
+                        ${currentPilot.name}
+                        <span class="pilot-level">Lv.${pilotLevel}</span>
+                        <span class="pilot-stars">${starsHtml}</span>
+                    </div>
                     <div class="pilot-skill">技能: ${currentPilot.skill}</div>
                     <div class="pilot-stats">${statsText}</div>
                 </div>
@@ -944,13 +965,22 @@ class Game {
             gdm.inventory.pilots.forEach(pilot => {
                 const isEquipped = currentPilot && currentPilot.id === pilot.id;
                 const selectedClass = isEquipped ? 'selected' : '';
-                const statsText = this.getPilotStatsShort(pilot.stats);
+                const totalStats = gdm.getPilotTotalStats(pilot);
+                const statsText = this.getPilotStatsShort(totalStats);
+                const pilotLevel = pilot.level || 1;
+                const pilotStars = pilot.stars || 0;
+                const pilotDuplicates = pilot.duplicates || 0;
+                const cardStarsHtml = getStarsHtml(pilotStars, Constants.PILOT_MAX_STARS);
                 
                 html += `
                     <div class="pilot-card ${selectedClass}" data-pilot-id="${pilot.id}">
                         <div class="pilot-avatar rarity-${pilot.rarity}">${getAvatarHtml(pilot)}</div>
-                        <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
-                        <div class="pilot-skill">${pilot.skill}</div>
+                        <div class="pilot-name rarity-${pilot.rarity}">
+                            ${pilot.name}
+                            <span class="pilot-level">Lv.${pilotLevel}</span>
+                            <span class="pilot-stars">${cardStarsHtml}</span>
+                        </div>
+                        <div class="pilot-skill">${pilot.skill} ${pilotDuplicates > 0 ? `(×${pilotDuplicates + 1})` : ''}</div>
                         <div class="pilot-stats">${statsText}</div>
                     </div>
                 `;
@@ -1001,8 +1031,39 @@ class Game {
         const pilot = gdm.inventory.pilots.find(p => p.id === pilotId);
         if (!pilot) return;
         
+        const getStarsHtml = (stars, maxStars) => {
+            let html = '';
+            for (let i = 0; i < maxStars; i++) {
+                if (i < stars) {
+                    html += '<span class="filled">★</span>';
+                } else {
+                    html += '<span class="empty">☆</span>';
+                }
+            }
+            return html;
+        };
+        
         const isEquipped = gdm.pilot && gdm.pilot.id === pilotId;
-        const statsText = this.getPilotStatsText(pilot.stats);
+        const totalStats = gdm.getPilotTotalStats(pilot);
+        const statsText = this.getPilotStatsText(totalStats);
+        
+        const pilotLevel = pilot.level || 1;
+        const pilotStars = pilot.stars || 0;
+        const pilotDuplicates = pilot.duplicates || 0;
+        
+        const maxLevel = Constants.PILOT_MAX_LEVEL;
+        const maxStars = Constants.PILOT_MAX_STARS;
+        const starsHtml = getStarsHtml(pilotStars, maxStars);
+        
+        const upgradeCost = gdm.getPilotUpgradeCost(pilot);
+        const promoteCost = gdm.getPilotPromoteCost(pilot);
+        
+        const canUpgrade = upgradeCost !== null;
+        const canPromote = promoteCost !== null && pilotDuplicates >= promoteCost.pilotsNeeded;
+        
+        const currentDiamonds = gdm.currency;
+        const hasEnoughForUpgrade = canUpgrade && currentDiamonds >= upgradeCost;
+        const hasEnoughForPromote = canPromote && pilotDuplicates >= promoteCost.pilotsNeeded && currentDiamonds >= promoteCost.diamondsNeeded;
         
         const rarityNames = { 'R': 'R', 'SR': 'SR', 'SSR': 'SSR', 'UR': 'UR' };
         const rarityName = rarityNames[pilot.rarity] || 'R';
@@ -1018,6 +1079,13 @@ class Game {
                 <span class="pilot-detail-rarity rarity-${pilot.rarity}">${rarityName}</span>
                 <span class="pilot-detail-name">${pilot.name}</span>
             </div>
+            <div class="pilot-detail-level-stars">
+                <span class="detail-level">Lv.${pilotLevel}/${maxLevel}</span>
+                <span class="detail-stars">
+                    ${starsHtml}
+                </span>
+                <span class="detail-duplicates">持有: ${pilotDuplicates + 1}</span>
+            </div>
             <div class="pilot-detail-image">
                 <img src="${pilot.avatar}" alt="${pilot.name}" onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-text').style.display='block';">
                 <span class="fallback-text" style="display:none; color:#888; font-size:16px;">暂无图片</span>
@@ -1030,6 +1098,38 @@ class Game {
                 <div class="pilot-detail-stats">
                     <span class="stats-label">属性加成:</span>
                     <div class="stats-list">${statsText}</div>
+                </div>
+            </div>
+            <div class="pilot-upgrade-section">
+                <div class="upgrade-row">
+                    <div class="upgrade-info">
+                        <span class="upgrade-label">升级:</span>
+                        ${canUpgrade ? 
+                            `<span class="upgrade-cost ${hasEnoughForUpgrade ? 'can-afford' : 'cannot-afford'}">
+                                ${upgradeCost} 💎
+                            </span>` :
+                            `<span class="upgrade-max">已满级</span>`
+                        }
+                    </div>
+                    <button class="upgrade-btn ${!canUpgrade ? 'disabled' : !hasEnoughForUpgrade ? 'disabled' : ''}" 
+                            id="pilotUpgradeBtn" ${!canUpgrade || !hasEnoughForUpgrade ? 'disabled' : ''}>
+                        升级
+                    </button>
+                </div>
+                <div class="upgrade-row">
+                    <div class="upgrade-info">
+                        <span class="upgrade-label">升星:</span>
+                        ${canPromote ? 
+                            `<span class="upgrade-cost ${canPromote && hasEnoughForPromote ? 'can-afford' : 'cannot-afford'}">
+                                ${promoteCost.pilotsNeeded}张 + ${promoteCost.diamondsNeeded}💎
+                            </span>` :
+                            `<span class="upgrade-max">已满星</span>`
+                        }
+                    </div>
+                    <button class="promote-btn ${!canPromote ? 'disabled' : !hasEnoughForPromote ? 'disabled' : ''}" 
+                            id="pilotPromoteBtn" ${!canPromote || !hasEnoughForPromote ? 'disabled' : ''}>
+                        升星
+                    </button>
                 </div>
             </div>
             <div class="pilot-detail-buttons">
@@ -1047,6 +1147,11 @@ class Game {
         const closePopup = () => {
             popup.remove();
             overlay.remove();
+        };
+        
+        const refreshDetail = () => {
+            closePopup();
+            this.showPilotDetail(pilotId);
         };
         
         overlay.addEventListener('click', closePopup);
@@ -1067,6 +1172,32 @@ class Game {
                 gdm.unequipPilot();
                 closePopup();
                 this.renderPilotScreen();
+            });
+        }
+        
+        const upgradeBtn = document.getElementById('pilotUpgradeBtn');
+        if (upgradeBtn && canUpgrade && hasEnoughForUpgrade) {
+            upgradeBtn.addEventListener('click', () => {
+                const result = gdm.upgradePilot(pilotId);
+                if (result.success) {
+                    this.updateCurrencyDisplay();
+                    refreshDetail();
+                } else {
+                    alert(`升级失败: ${result.reason}`);
+                }
+            });
+        }
+        
+        const promoteBtn = document.getElementById('pilotPromoteBtn');
+        if (promoteBtn && canPromote && hasEnoughForPromote) {
+            promoteBtn.addEventListener('click', () => {
+                const result = gdm.promotePilot(pilotId);
+                if (result.success) {
+                    this.updateCurrencyDisplay();
+                    refreshDetail();
+                } else {
+                    alert(`升星失败: ${result.reason}`);
+                }
             });
         }
     }

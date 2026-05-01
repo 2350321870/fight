@@ -135,6 +135,44 @@ const Constants = {
         { id: 12, name: '阿尔忒弥斯', rarity: 'UR', stats: { critRate: 0.15, critDmg: 0.35, atk: 10 }, skill: '月神之怒', avatar: 'imgs/tx12.jpeg' }
     ],
     
+    PILOT_MAX_LEVEL: 255,
+    PILOT_MAX_STARS: 25,
+    
+    PILOT_UPGRADE_CONFIG: {
+        baseCost: {
+            'R': 20,
+            'SR': 50,
+            'SSR': 100,
+            'UR': 200
+        },
+        costMultiplier: 1.08,
+        statBonusPerLevel: 0.02,
+        rarityMultiplier: {
+            'R': 1.0,
+            'SR': 1.2,
+            'SSR': 1.5,
+            'UR': 2.0
+        }
+    },
+    
+    PILOT_PROMOTE_CONFIG: {
+        baseCost: {
+            'R': 100,
+            'SR': 300,
+            'SSR': 800,
+            'UR': 2000
+        },
+        costPerStar: 1.2,
+        pilotCostPerStar: 1,
+        statBonusPerStar: 0.10,
+        rarityMultiplier: {
+            'R': 1.0,
+            'SR': 1.2,
+            'SSR': 1.5,
+            'UR': 2.0
+        }
+    },
+    
     GACHA_COST: {
         single: 100,
         ten: 900
