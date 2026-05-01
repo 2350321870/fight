@@ -79,6 +79,15 @@ class PowerUp extends Entity {
             case 'score':
                 player.addScore(500);
                 break;
+            case 'rage':
+                player.setRage(this.duration);
+                break;
+            case 'wingman':
+                player.addWingman();
+                break;
+            case 'magnet':
+                player.setMagnet(this.duration);
+                break;
         }
     }
 }
