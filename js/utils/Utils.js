@@ -109,8 +109,72 @@ const Utils = {
     },
     
     getRandomPowerUpType() {
-        const types = Object.keys(Constants.POWERUP_TYPES);
-        return Constants.POWERUP_TYPES[this.pickRandom(types)];
+        const types = [
+            { type: 'LIFE', weight: 10 },
+            { type: 'WEAPON', weight: 15 },
+            { type: 'SHIELD', weight: 8 },
+            { type: 'BOMB', weight: 10 },
+            { type: 'SCORE', weight: 12 },
+            { type: 'RAGE', weight: 5 },
+            { type: 'WINGMAN', weight: 4 },
+            { type: 'MAGNET', weight: 6 }
+        ];
+        
+        const totalWeight = types.reduce((sum, t) => sum + t.weight, 0);
+        let random = Math.random() * totalWeight;
+        
+        for (const typeData of types) {
+            random -= typeData.weight;
+            if (random <= 0) {
+                return Constants.POWERUP_TYPES[typeData.type];
+            }
+        }
+        
+        return Constants.POWERUP_TYPES.LIFE;
+    },
+    
+    getRandomEquipmentSlot() {
+        const slots = ['weapon', 'armor', 'engine', 'chip'];
+        return this.pickRandom(slots);
+    },
+    
+    getRandomRarityFromConfig(rarityConfig) {
+        const roll = Math.random();
+        let cumulative = 0;
+        
+        for (const rarity in rarityConfig) {
+            if (rarityConfig[rarity] <= 0) continue;
+            
+            cumulative += rarityConfig[rarity];
+            if (roll <= cumulative) {
+                return rarity;
+            }
+        }
+        
+        return 'COMMON';
+    },
+    
+    getEquipmentBySlotAndRarity(slot, rarity) {
+        const slotLower = slot.toLowerCase();
+        console.log('[调试] 查找装备 - slot:', slotLower, 'rarity:', rarity);
+        console.log('[调试] EQUIPMENT_DATA 键:', Object.keys(Constants.EQUIPMENT_DATA));
+        
+        if (!Constants.EQUIPMENT_DATA[slotLower]) {
+            console.error('[错误] 找不到装备槽位:', slotLower);
+            return null;
+        }
+        
+        let equipments = Constants.EQUIPMENT_DATA[slotLower].filter(e => e.rarity === rarity);
+        console.log('[调试] 找到', equipments.length, '件', rarity, '品质装备');
+        
+        if (equipments.length === 0) {
+            console.log('[调试] 无该品质装备，使用普通品质代替');
+            equipments = Constants.EQUIPMENT_DATA[slotLower].filter(e => e.rarity === 'COMMON');
+        }
+        
+        const result = equipments.length > 0 ? this.deepClone(this.pickRandom(equipments)) : null;
+        console.log('[调试] 返回装备:', result);
+        return result;
     },
     
     storage: {
