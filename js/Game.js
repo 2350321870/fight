@@ -183,7 +183,7 @@ class Game {
             bullet.update(deltaTime);
         }
         for (const bullet of this.enemyBullets) {
-            bullet.update(deltaTime);
+            bullet.update(deltaTime, this.player.x, this.player.y);
         }
         
         for (const powerUp of this.powerUps) {
@@ -284,13 +284,17 @@ class Game {
                     if (!playerBullet.isPiercing) {
                         playerBullet.destroy();
                     }
-                    enemyBullet.destroy();
                     
-                    this.createExplosion(
-                        (playerBullet.x + enemyBullet.x) / 2,
-                        (playerBullet.y + enemyBullet.y) / 2,
-                        15
-                    );
+                    const wasDestroyed = enemyBullet.takeDamage(1);
+                    
+                    if (wasDestroyed) {
+                        const explosionSize = enemyBullet.fromBoss ? 25 : 15;
+                        this.createExplosion(
+                            (playerBullet.x + enemyBullet.x) / 2,
+                            (playerBullet.y + enemyBullet.y) / 2,
+                            explosionSize
+                        );
+                    }
                     break;
                 }
             }
