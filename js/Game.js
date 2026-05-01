@@ -853,15 +853,14 @@ class Game {
         const sellBtn = document.getElementById('sellBtn');
         if (sellBtn) {
             sellBtn.addEventListener('click', () => {
-                if (confirm(`确定要出售「${item.name}」吗？\n将获得 ${sellPrice} 💎 钻石`)) {
-                    const result = this.gameDataManager.sellItem(itemId);
-                    if (result) {
-                        this.showSellResultPopup(result);
-                    }
-                    closePopup();
-                    this.renderEquipmentScreen();
-                    this.updateCurrencyDisplay();
+                const result = this.gameDataManager.sellItem(itemId);
+                if (result) {
+                    this.showSellResultPopup(result);
+                    this.showToast(`出售成功！+${result.price} 💎`, 'success');
                 }
+                closePopup();
+                this.renderEquipmentScreen();
+                this.updateCurrencyDisplay();
             });
         }
     }
@@ -938,18 +937,17 @@ class Game {
         });
         
         if (unequippedCount === 0) {
-            this.showInfoPopup('暂无可出售的未装备物品');
+            this.showToast('暂无可出售的未装备物品', 'info');
             return;
         }
         
-        if (confirm(`确定要出售 ${unequippedCount} 件未装备的物品吗？\n预计获得：${estimatedTotal} 💎`)) {
-            const result = gdm.sellAllUnequipped();
-            if (result.count > 0) {
-                this.showSellAllResultPopup(result);
-            }
-            this.renderEquipmentScreen();
-            this.updateCurrencyDisplay();
+        const result = gdm.sellAllUnequipped();
+        if (result.count > 0) {
+            this.showSellAllResultPopup(result);
+            this.showToast(`成功出售 ${result.count} 件装备！+${result.totalPrice} 💎`, 'success');
         }
+        this.renderEquipmentScreen();
+        this.updateCurrencyDisplay();
     }
     
     showSellAllResultPopup(result) {
