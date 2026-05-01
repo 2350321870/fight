@@ -339,92 +339,83 @@ body {
 
 .hud-left, .hud-right {
     display: flex;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 18px;
 }
 
 .stat {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 50px;
+    min-width: 45px;
 }
 
 .stat .label {
     color: rgba(170, 170, 170, 0.9);
-    font-size: 9px;
+    font-size: 8px;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
-    margin-bottom: 2px;
+    letter-spacing: 1px;
+    margin-bottom: 1px;
+    white-space: nowrap;
 }
 
 .stat .value {
     color: #fff;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     text-shadow: 
         0 0 3px rgba(0, 0, 0, 1),
         0 0 8px rgba(255, 255, 255, 0.4);
+    white-space: nowrap;
 }
 
-.hud-bottom {
-    position: absolute;
-    bottom: 15px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding: 0 15px;
-    pointer-events: none;
+.wep-stat {
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 0, 0.3);
 }
 
-.weapon-level {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 6px 12px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 0, 0.3);
+.wep-stat .label {
+    color: rgba(255, 255, 0, 0.8);
 }
 
-.weapon-level .label {
-    color: #aaa;
-    font-size: 10px;
-    text-transform: uppercase;
-}
-
-.weapon-level .value {
+.wep-stat .value {
     color: #ffff00;
-    font-size: 13px;
-    font-weight: bold;
     text-shadow: 
         0 0 3px rgba(0, 0, 0, 1),
         0 0 8px rgba(255, 255, 0, 0.5);
 }
 
-.combo-display {
-    text-align: right;
-    min-height: 30px;
+.combo-stat {
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 0, 255, 0.3);
 }
 
-#comboText {
+.combo-stat .label {
+    color: rgba(255, 0, 255, 0.8);
+}
+
+.combo-stat .value {
     color: #ff00ff;
-    font-size: 22px;
-    font-weight: bold;
+    font-size: 15px;
     text-shadow: 
         0 0 3px rgba(0, 0, 0, 1),
-        0 0 10px #ff00ff;
+        0 0 10px rgba(255, 0, 255, 0.6);
     animation: pulse 0.5s ease-in-out;
-    background: rgba(0, 0, 0, 0.4);
-    padding: 4px 10px;
-    border-radius: 4px;
-    display: inline-block;
 }
 
 @keyframes pulse {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
+    50% { transform: scale(1.15); }
+}
+
+.hud-bottom {
+    display: none;
+}
+
+.weapon-level, .combo-display {
+    display: none;
 }
 
 .wave-announce {
