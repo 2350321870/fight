@@ -1044,7 +1044,7 @@ class Renderer {
     
     drawStatusIndicators(player) {
         const time = Utils.getTimestamp();
-        let indicatorY = 80;
+        let indicatorY = 130;
         const indicatorX = 10;
         
         if (player.isRage) {
