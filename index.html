@@ -8,7 +8,7 @@
 </head>
 <body>
     <div id="game-container">
-        <canvas id="gameCanvas" width="480" height="640"></canvas>
+        <canvas id="gameCanvas" width="640" height="960"></canvas>
         
         <div id="start-screen" class="screen">
             <h1 class="game-title">雷霆战机</h1>
@@ -173,6 +173,24 @@
 
         <div id="wave-announce" class="wave-announce hidden">
             <div class="wave-text"></div>
+        </div>
+
+        <div id="mobile-controls" class="hidden">
+            <div id="joystick-area" class="joystick-area">
+                <div id="joystick-outer" class="joystick-outer">
+                    <div id="joystick-inner" class="joystick-inner"></div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="mobile-bomb-btn" class="action-btn bomb-btn">
+                    <span class="btn-icon">💣</span>
+                    <span class="btn-text">炸弹</span>
+                </button>
+                <button id="mobile-pause-btn" class="action-btn pause-btn">
+                    <span class="btn-icon">⏸</span>
+                    <span class="btn-text">暂停</span>
+                </button>
+            </div>
         </div>
     </div>
 

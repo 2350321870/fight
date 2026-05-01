@@ -21,14 +21,48 @@ class Enemy extends Entity {
         
         this.lastFireTime = Utils.getTimestamp();
         
-        this.movePattern = this.type === 'boss' ? 'zigzag' : 'straight';
         this.moveTimer = 0;
         this.directionX = Utils.random(-1, 1);
+        
+        this.phase = Utils.random(0, Math.PI * 2);
+        this.phaseSpeed = Utils.random(0.02, 0.05);
+        
+        this.sineAmplitude = Utils.random(50, 100);
+        this.sineSpeed = Utils.random(0.01, 0.03);
+        
+        this.isPaused = false;
+        this.pauseTimer = 0;
+        this.pauseDuration = Utils.randomInt(500, 1500);
+        this.pauseInterval = Utils.randomInt(2000, 4000);
+        
+        this.dashTimer = 0;
+        this.isDashing = false;
+        this.dashDirection = 0;
+        
+        this.startX = this.x;
+        this.totalDistance = 0;
+        
+        this.movePattern = this.getMovePatternByType();
         
         if (this.type === 'boss') {
             this.y = -this.height;
             this.targetY = 100;
             this.isEntering = true;
+        }
+    }
+    
+    getMovePatternByType() {
+        switch (this.type) {
+            case 'small':
+                return 'wobble';
+            case 'medium':
+                return 'zigzag';
+            case 'large':
+                return 'sine';
+            case 'boss':
+                return 'bossPattern';
+            default:
+                return 'straight';
         }
     }
     
@@ -45,18 +79,50 @@ class Enemy extends Entity {
         }
         
         this.moveTimer += deltaTime;
+        this.phase += this.phaseSpeed;
         
         if (this.movePattern === 'straight') {
             this.y += this.speed;
-        } else if (this.movePattern === 'zigzag') {
-            this.y += this.speed * 0.5;
             
-            if (this.moveTimer > 1000) {
+        } else if (this.movePattern === 'wobble') {
+            this.y += this.speed;
+            this.x += Math.sin(this.phase) * 0.5;
+            
+            this.dashTimer += deltaTime;
+            if (!this.isDashing && this.dashTimer > 2000) {
+                if (Utils.chance(0.3)) {
+                    this.isDashing = true;
+                    this.dashTimer = 0;
+                    this.dashDirection = playerX > this.x ? 1 : -1;
+                }
+            }
+            
+            if (this.isDashing) {
+                this.x += this.dashDirection * 3;
+                if (this.dashTimer > 300) {
+                    this.isDashing = false;
+                    this.dashTimer = 0;
+                }
+            }
+            
+            if (this.x < this.width / 2) {
+                this.x = this.width / 2;
+                this.dashDirection = 1;
+            }
+            if (this.x > Constants.CANVAS_WIDTH - this.width / 2) {
+                this.x = Constants.CANVAS_WIDTH - this.width / 2;
+                this.dashDirection = -1;
+            }
+            
+        } else if (this.movePattern === 'zigzag') {
+            this.y += this.speed * 0.8;
+            
+            if (this.moveTimer > 800) {
                 this.moveTimer = 0;
                 this.directionX *= -1;
             }
             
-            this.x += this.directionX * this.speed;
+            this.x += this.directionX * this.speed * 1.5;
             
             if (this.x < this.width / 2) {
                 this.x = this.width / 2;
@@ -66,20 +132,77 @@ class Enemy extends Entity {
                 this.x = Constants.CANVAS_WIDTH - this.width / 2;
                 this.directionX = -1;
             }
-        } else if (this.movePattern === 'chase') {
-            const dx = playerX - this.x;
-            const dy = playerY - this.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
             
-            if (dist > 0) {
-                this.x += (dx / dist) * this.speed * 0.5;
-                this.y += this.speed;
+        } else if (this.movePattern === 'sine') {
+            this.y += this.speed;
+            
+            this.totalDistance += this.speed;
+            const sineOffset = Math.sin(this.totalDistance * this.sineSpeed) * this.sineAmplitude;
+            this.x = this.startX + sineOffset;
+            
+            if (this.x < this.width / 2) {
+                this.x = this.width / 2;
+                this.startX = this.x;
+                this.totalDistance = 0;
+            }
+            if (this.x > Constants.CANVAS_WIDTH - this.width / 2) {
+                this.x = Constants.CANVAS_WIDTH - this.width / 2;
+                this.startX = this.x;
+                this.totalDistance = 0;
+            }
+            
+            const distToPlayer = Utils.distance(this.x, this.y, playerX, playerY);
+            if (distToPlayer < 200 && Utils.chance(0.02)) {
+                const dx = playerX - this.x;
+                if (Math.abs(dx) > 20) {
+                    this.startX += (dx > 0 ? 5 : -5);
+                }
+            }
+            
+        } else if (this.movePattern === 'bossPattern') {
+            if (!this.isPaused) {
+                this.pauseTimer += deltaTime;
+                
+                this.y = this.targetY + Math.sin(this.phase * 0.5) * 30;
+                
+                if (this.moveTimer > 600) {
+                    this.moveTimer = 0;
+                    this.directionX *= -1;
+                }
+                
+                this.x += this.directionX * this.speed * 2;
+                
+                if (this.x < this.width / 2 + 50) {
+                    this.x = this.width / 2 + 50;
+                    this.directionX = 1;
+                }
+                if (this.x > Constants.CANVAS_WIDTH - this.width / 2 - 50) {
+                    this.x = Constants.CANVAS_WIDTH - this.width / 2 - 50;
+                    this.directionX = -1;
+                }
+                
+                if (this.pauseTimer > this.pauseInterval) {
+                    if (Utils.chance(0.05)) {
+                        this.isPaused = true;
+                        this.pauseTimer = 0;
+                    }
+                }
+            } else {
+                this.pauseTimer += deltaTime;
+                if (this.pauseTimer > this.pauseDuration) {
+                    this.isPaused = false;
+                    this.pauseTimer = 0;
+                    this.pauseDuration = Utils.randomInt(800, 2000);
+                    this.pauseInterval = Utils.randomInt(3000, 6000);
+                }
             }
         }
     }
     
     canFire(currentTime) {
         if (this.isEntering) return false;
+        if (this.isPaused) return false;
+        
         return currentTime - this.lastFireTime >= this.fireRate;
     }
     
@@ -89,20 +212,62 @@ class Enemy extends Entity {
         const bullets = [];
         
         if (this.type === 'boss') {
-            for (let i = -2; i <= 2; i++) {
-                const angle = 90 + i * 20;
-                const radians = Utils.degToRad(angle);
-                const bullet = new Bullet(
-                    this.x,
-                    this.y + this.height / 2,
-                    this.bulletSpeed,
-                    this.bulletDamage,
-                    '#ff0066',
-                    false,
-                    Math.cos(radians) * this.bulletSpeed,
-                    Math.sin(radians) * this.bulletSpeed
-                );
-                bullets.push(bullet);
+            const pattern = Utils.randomInt(0, 3);
+            
+            if (pattern === 0) {
+                for (let i = -3; i <= 3; i++) {
+                    const angle = 90 + i * 25;
+                    const radians = Utils.degToRad(angle);
+                    const bullet = new Bullet(
+                        this.x,
+                        this.y + this.height / 2,
+                        this.bulletSpeed,
+                        this.bulletDamage,
+                        '#ff0066',
+                        false,
+                        Math.cos(radians) * this.bulletSpeed,
+                        Math.sin(radians) * this.bulletSpeed
+                    );
+                    bullets.push(bullet);
+                }
+            } else if (pattern === 1) {
+                const angles = [70, 80, 90, 100, 110];
+                for (const angle of angles) {
+                    const radians = Utils.degToRad(angle);
+                    const bullet = new Bullet(
+                        this.x,
+                        this.y + this.height / 2,
+                        this.bulletSpeed * 1.2,
+                        this.bulletDamage,
+                        '#ff6600',
+                        false,
+                        Math.cos(radians) * this.bulletSpeed * 1.2,
+                        Math.sin(radians) * this.bulletSpeed * 1.2
+                    );
+                    bullets.push(bullet);
+                }
+            } else {
+                const dx = playerX - this.x;
+                const dy = playerY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist > 0) {
+                    const baseAngle = Math.atan2(dy, dx);
+                    for (let i = -1; i <= 1; i++) {
+                        const angle = baseAngle + i * 0.2;
+                        const bullet = new Bullet(
+                            this.x,
+                            this.y + this.height / 2,
+                            this.bulletSpeed * 1.3,
+                            this.bulletDamage,
+                            '#ffff00',
+                            false,
+                            Math.cos(angle) * this.bulletSpeed * 1.3,
+                            Math.sin(angle) * this.bulletSpeed * 1.3
+                        );
+                        bullets.push(bullet);
+                    }
+                }
             }
         } else {
             const dx = playerX - this.x;
@@ -113,21 +278,50 @@ class Enemy extends Entity {
             let vy = this.bulletSpeed;
             
             if (dist > 0 && this.type !== 'small') {
-                vx = (dx / dist) * this.bulletSpeed * 0.5;
-                vy = Math.max(Math.abs(vy), Math.abs((dy / dist) * this.bulletSpeed));
+                const accuracy = this.type === 'large' ? 0.7 : 0.4;
+                const randomOffset = Utils.random(-0.3, 0.3);
+                vx = (dx / dist) * this.bulletSpeed * accuracy + randomOffset;
+                vy = Math.max(Math.abs(vy), Math.abs((dy / dist) * this.bulletSpeed * accuracy));
             }
+            
+            const bulletColor = this.type === 'large' ? '#aa00ff' : 
+                               this.type === 'medium' ? '#ffaa00' : '#ff4444';
             
             const bullet = new Bullet(
                 this.x,
                 this.y + this.height / 2,
                 this.bulletSpeed,
                 this.bulletDamage,
-                '#ff4444',
+                bulletColor,
                 false,
                 vx,
                 vy
             );
             bullets.push(bullet);
+            
+            if (this.type === 'large' && Utils.chance(0.4)) {
+                const bullet2 = new Bullet(
+                    this.x - 15,
+                    this.y + this.height / 2,
+                    this.bulletSpeed,
+                    this.bulletDamage,
+                    '#aa00ff',
+                    false,
+                    -0.5,
+                    this.bulletSpeed
+                );
+                const bullet3 = new Bullet(
+                    this.x + 15,
+                    this.y + this.height / 2,
+                    this.bulletSpeed,
+                    this.bulletDamage,
+                    '#aa00ff',
+                    false,
+                    0.5,
+                    this.bulletSpeed
+                );
+                bullets.push(bullet2, bullet3);
+            }
         }
         
         return bullets;
@@ -148,7 +342,11 @@ class Enemy extends Entity {
         if (this.type === 'boss') {
             return true;
         }
-        return Utils.shouldSpawnPowerUp(0);
+        
+        const dropChance = this.type === 'large' ? 0.4 : 
+                          this.type === 'medium' ? 0.2 : 0.1;
+        
+        return Utils.chance(dropChance);
     }
 }
 
