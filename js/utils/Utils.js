@@ -155,18 +155,26 @@ const Utils = {
     },
     
     getEquipmentBySlotAndRarity(slot, rarity) {
-        const slotUpper = slot.toUpperCase();
-        if (!Constants.EQUIPMENT_DATA[slotUpper]) {
+        const slotLower = slot.toLowerCase();
+        console.log('[调试] 查找装备 - slot:', slotLower, 'rarity:', rarity);
+        console.log('[调试] EQUIPMENT_DATA 键:', Object.keys(Constants.EQUIPMENT_DATA));
+        
+        if (!Constants.EQUIPMENT_DATA[slotLower]) {
+            console.error('[错误] 找不到装备槽位:', slotLower);
             return null;
         }
         
-        let equipments = Constants.EQUIPMENT_DATA[slotUpper].filter(e => e.rarity === rarity);
+        let equipments = Constants.EQUIPMENT_DATA[slotLower].filter(e => e.rarity === rarity);
+        console.log('[调试] 找到', equipments.length, '件', rarity, '品质装备');
         
         if (equipments.length === 0) {
-            equipments = Constants.EQUIPMENT_DATA[slotUpper].filter(e => e.rarity === 'COMMON');
+            console.log('[调试] 无该品质装备，使用普通品质代替');
+            equipments = Constants.EQUIPMENT_DATA[slotLower].filter(e => e.rarity === 'COMMON');
         }
         
-        return equipments.length > 0 ? this.deepClone(this.pickRandom(equipments)) : null;
+        const result = equipments.length > 0 ? this.deepClone(this.pickRandom(equipments)) : null;
+        console.log('[调试] 返回装备:', result);
+        return result;
     },
     
     storage: {
