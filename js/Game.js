@@ -1042,12 +1042,12 @@ class Game {
         const upgradeCost = gdm.getPilotUpgradeCost(pilot);
         const promoteCost = gdm.getPilotPromoteCost(pilot);
         
-        const canUpgrade = upgradeCost !== null;
-        const canPromote = promoteCost !== null && pilotDuplicates >= promoteCost.pilotsNeeded;
+        const isMaxLevel = upgradeCost === null;
+        const isMaxStars = promoteCost === null;
         
         const currentDiamonds = gdm.currency;
-        const hasEnoughForUpgrade = canUpgrade && currentDiamonds >= upgradeCost;
-        const hasEnoughForPromote = canPromote && pilotDuplicates >= promoteCost.pilotsNeeded && currentDiamonds >= promoteCost.diamondsNeeded;
+        const hasEnoughForUpgrade = !isMaxLevel && currentDiamonds >= upgradeCost;
+        const hasEnoughForPromote = !isMaxStars && pilotDuplicates >= promoteCost.pilotsNeeded && currentDiamonds >= promoteCost.diamondsNeeded;
         
         const rarityNames = { 'R': 'R', 'SR': 'SR', 'SSR': 'SSR', 'UR': 'UR' };
         const rarityName = rarityNames[pilot.rarity] || 'R';
@@ -1088,30 +1088,30 @@ class Game {
                 <div class="upgrade-row">
                     <div class="upgrade-info">
                         <span class="upgrade-label">升级:</span>
-                        ${canUpgrade ? 
+                        ${!isMaxLevel ? 
                             `<span class="upgrade-cost ${hasEnoughForUpgrade ? 'can-afford' : 'cannot-afford'}">
                                 ${upgradeCost} 💎
                             </span>` :
                             `<span class="upgrade-max">已满级</span>`
                         }
                     </div>
-                    <button class="upgrade-btn ${!canUpgrade ? 'disabled' : !hasEnoughForUpgrade ? 'disabled' : ''}" 
-                            id="pilotUpgradeBtn" ${!canUpgrade || !hasEnoughForUpgrade ? 'disabled' : ''}>
+                    <button class="upgrade-btn ${isMaxLevel ? 'disabled' : !hasEnoughForUpgrade ? 'disabled' : ''}" 
+                            id="pilotUpgradeBtn" ${isMaxLevel || !hasEnoughForUpgrade ? 'disabled' : ''}>
                         升级
                     </button>
                 </div>
                 <div class="upgrade-row">
                     <div class="upgrade-info">
                         <span class="upgrade-label">升星:</span>
-                        ${canPromote ? 
-                            `<span class="upgrade-cost ${canPromote && hasEnoughForPromote ? 'can-afford' : 'cannot-afford'}">
+                        ${!isMaxStars ? 
+                            `<span class="upgrade-cost ${hasEnoughForPromote ? 'can-afford' : 'cannot-afford'}">
                                 ${promoteCost.pilotsNeeded}张 + ${promoteCost.diamondsNeeded}💎
                             </span>` :
                             `<span class="upgrade-max">已满星</span>`
                         }
                     </div>
-                    <button class="promote-btn ${!canPromote ? 'disabled' : !hasEnoughForPromote ? 'disabled' : ''}" 
-                            id="pilotPromoteBtn" ${!canPromote || !hasEnoughForPromote ? 'disabled' : ''}>
+                    <button class="promote-btn ${isMaxStars ? 'disabled' : !hasEnoughForPromote ? 'disabled' : ''}" 
+                            id="pilotPromoteBtn" ${isMaxStars || !hasEnoughForPromote ? 'disabled' : ''}>
                         升星
                     </button>
                 </div>
@@ -1160,7 +1160,7 @@ class Game {
         }
         
         const upgradeBtn = document.getElementById('pilotUpgradeBtn');
-        if (upgradeBtn && canUpgrade && hasEnoughForUpgrade) {
+        if (upgradeBtn && !isMaxLevel && hasEnoughForUpgrade) {
             upgradeBtn.addEventListener('click', () => {
                 const result = gdm.upgradePilot(pilotId);
                 if (result.success) {
@@ -1173,7 +1173,7 @@ class Game {
         }
         
         const promoteBtn = document.getElementById('pilotPromoteBtn');
-        if (promoteBtn && canPromote && hasEnoughForPromote) {
+        if (promoteBtn && !isMaxStars && hasEnoughForPromote) {
             promoteBtn.addEventListener('click', () => {
                 const result = gdm.promotePilot(pilotId);
                 if (result.success) {
