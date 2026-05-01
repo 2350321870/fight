@@ -8,13 +8,20 @@
 </head>
 <body>
     <div id="game-container">
-        <canvas id="gameCanvas" width="480" height="640"></canvas>
+        <canvas id="gameCanvas" width="640" height="960"></canvas>
         
         <div id="start-screen" class="screen">
             <h1 class="game-title">雷霆战机</h1>
             <p class="subtitle">THUNDER FIGHTER</p>
+            <div class="currency-display" id="mainCurrency">
+                <span class="currency-icon">💎</span>
+                <span class="currency-value">500</span>
+            </div>
             <div class="menu-buttons">
-                <button id="startBtn" class="menu-btn">开始游戏</button>
+                <button id="startBtn" class="menu-btn primary">开始游戏</button>
+                <button id="equipmentBtn" class="menu-btn">装备系统</button>
+                <button id="pilotBtn" class="menu-btn">驾驶员</button>
+                <button id="gachaBtn" class="menu-btn gacha-btn">驾驶员招募</button>
                 <button id="scoresBtn" class="menu-btn">排行榜</button>
                 <button id="helpBtn" class="menu-btn">操作说明</button>
             </div>
@@ -51,8 +58,14 @@
                     </div>
                 </div>
             </div>
+            <div class="level-progress-info" id="levelProgressInfo">
+                <span class="progress-label">最高关卡:</span>
+                <span class="progress-value" id="highestLevelDisplay">关卡 1</span>
+                <span class="progress-wave" id="highestWaveDisplay">(第 0 波)</span>
+            </div>
             <div class="menu-buttons">
-                <button id="confirmShipBtn" class="menu-btn primary">确认选择</button>
+                <button id="confirmShipBtn" class="menu-btn primary">从头开始</button>
+                <button id="continueFromHighestBtn" class="menu-btn continue-btn">从最高进度继续</button>
                 <button id="backToMenuBtn" class="menu-btn">返回</button>
             </div>
         </div>
@@ -111,6 +124,95 @@
             <button id="backFromHelpBtn" class="menu-btn">返回</button>
         </div>
 
+        <div id="equipment-screen" class="screen hidden">
+            <h2 class="section-title">装备系统</h2>
+            <div class="currency-display" id="equipCurrency">
+                <span class="currency-icon">💎</span>
+                <span class="currency-value">500</span>
+            </div>
+            <div class="equipment-slots">
+                <div class="equip-slot" data-slot="weapon">
+                    <div class="slot-icon">🔫</div>
+                    <div class="slot-name">武器</div>
+                    <div class="slot-item" id="weaponSlot">
+                        <span class="empty-text">空</span>
+                    </div>
+                </div>
+                <div class="equip-slot" data-slot="armor">
+                    <div class="slot-icon">🛡️</div>
+                    <div class="slot-name">护甲</div>
+                    <div class="slot-item" id="armorSlot">
+                        <span class="empty-text">空</span>
+                    </div>
+                </div>
+                <div class="equip-slot" data-slot="engine">
+                    <div class="slot-icon">⚡</div>
+                    <div class="slot-name">引擎</div>
+                    <div class="slot-item" id="engineSlot">
+                        <span class="empty-text">空</span>
+                    </div>
+                </div>
+                <div class="equip-slot" data-slot="chip">
+                    <div class="slot-icon">💎</div>
+                    <div class="slot-name">芯片</div>
+                    <div class="slot-item" id="chipSlot">
+                        <span class="empty-text">空</span>
+                    </div>
+                </div>
+            </div>
+            <div class="inventory-section">
+                <h3>背包</h3>
+                <div class="inventory-grid" id="equipInventory">
+                    <p class="empty-text">暂无装备</p>
+                </div>
+            </div>
+            <button id="backFromEquipBtn" class="menu-btn">返回</button>
+        </div>
+
+        <div id="pilot-screen" class="screen hidden">
+            <h2 class="section-title">驾驶员</h2>
+            <div class="pilot-current">
+                <h3>当前驾驶员</h3>
+                <div class="pilot-slot" id="currentPilotSlot">
+                    <div class="pilot-avatar">👩‍✈️</div>
+                    <div class="pilot-info">
+                        <div class="pilot-name">无</div>
+                        <div class="pilot-skill">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="inventory-section">
+                <h3>驾驶员列表</h3>
+                <div class="pilot-grid" id="pilotInventory">
+                    <p class="empty-text">暂无驾驶员</p>
+                </div>
+            </div>
+            <button id="backFromPilotBtn" class="menu-btn">返回</button>
+        </div>
+
+        <div id="gacha-screen" class="screen hidden">
+            <h2 class="section-title gacha-title">驾驶员招募</h2>
+            <div class="currency-display" id="gachaCurrency">
+                <span class="currency-icon">💎</span>
+                <span class="currency-value">500</span>
+            </div>
+            <div class="gacha-rates">
+                <p>招募概率：</p>
+                <span class="rate-r">R 60%</span>
+                <span class="rate-sr">SR 25%</span>
+                <span class="rate-ssr">SSR 12%</span>
+                <span class="rate-ur">UR 3%</span>
+            </div>
+            <div class="gacha-result" id="gachaResult">
+                <div class="result-cards" id="resultCards"></div>
+            </div>
+            <div class="gacha-buttons">
+                <button id="gachaSingleBtn" class="menu-btn primary">单抽 (100💎)</button>
+                <button id="gachaTenBtn" class="menu-btn primary">十连 (900💎)</button>
+            </div>
+            <button id="backFromGachaBtn" class="menu-btn">返回</button>
+        </div>
+
         <div id="pause-screen" class="screen hidden overlay">
             <h2 class="section-title">游戏暂停</h2>
             <div class="menu-buttons">
@@ -148,6 +250,10 @@
                         <span class="label">关卡</span>
                         <span id="levelDisplay" class="value">1</span>
                     </div>
+                    <div class="stat wep-stat">
+                        <span class="label">武器</span>
+                        <span id="weaponLevel" class="value">LV.1</span>
+                    </div>
                 </div>
                 <div class="hud-right">
                     <div class="stat">
@@ -158,15 +264,10 @@
                         <span class="label">炸弹</span>
                         <span id="bombsDisplay" class="value">💣💣💣</span>
                     </div>
-                </div>
-            </div>
-            <div class="hud-bottom">
-                <div class="weapon-level">
-                    <span class="label">武器等级: </span>
-                    <span id="weaponLevel" class="value">LV.1</span>
-                </div>
-                <div class="combo-display">
-                    <span id="comboText" class="hidden"></span>
+                    <div class="stat combo-stat">
+                        <span class="label">连击</span>
+                        <span id="comboText" class="value hidden">0</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -174,10 +275,29 @@
         <div id="wave-announce" class="wave-announce hidden">
             <div class="wave-text"></div>
         </div>
+
+        <div id="mobile-controls" class="hidden">
+            <div id="joystick-area" class="joystick-area">
+                <div id="joystick-outer" class="joystick-outer">
+                    <div id="joystick-inner" class="joystick-inner"></div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="mobile-bomb-btn" class="action-btn bomb-btn">
+                    <span class="btn-icon">💣</span>
+                    <span class="btn-text">炸弹</span>
+                </button>
+                <button id="mobile-pause-btn" class="action-btn pause-btn">
+                    <span class="btn-icon">⏸</span>
+                    <span class="btn-text">暂停</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <script src="js/utils/Constants.js"></script>
     <script src="js/utils/Utils.js"></script>
+    <script src="js/utils/GameDataManager.js"></script>
     <script src="js/systems/Input.js"></script>
     <script src="js/systems/Collision.js"></script>
     <script src="js/systems/Renderer.js"></script>
