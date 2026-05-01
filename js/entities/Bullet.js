@@ -1,16 +1,39 @@
 class Bullet extends Entity {
-    constructor() {
-        super(0, 0, 10, 10);
+    constructor(
+        x,
+        y,
+        speed = 10,
+        damage = 1,
+        color = '#00ff00',
+        isPlayerBullet = true,
+        vx = 0,
+        vy = -10,
+        fromBoss = false
+    ) {
+        const baseSize = isPlayerBullet ? { w: 6, h: 20 } : (fromBoss ? { w: 14, h: 14 } : { w: 10, h: 10 });
         
-        this.speed = 10;
-        this.damage = 1;
-        this.color = '#00ff00';
-        this.isPlayerBullet = true;
+        super(x, y, baseSize.w, baseSize.h);
         
-        this.fromBoss = false;
+        this.speed = speed;
+        this.damage = damage;
+        this.color = color;
+        this.isPlayerBullet = isPlayerBullet;
         
-        this.hp = 1;
-        this.maxHp = 1;
+        this.vx = vx;
+        this.vy = vy;
+        
+        this.fromBoss = fromBoss;
+        
+        if (this.isPlayerBullet) {
+            this.hp = 1;
+            this.maxHp = 1;
+        } else if (this.fromBoss) {
+            this.hp = 3;
+            this.maxHp = 3;
+        } else {
+            this.hp = 1;
+            this.maxHp = 1;
+        }
         
         this.isHoming = false;
         this.homingTargetX = null;
@@ -20,7 +43,7 @@ class Bullet extends Entity {
         this.homingStartTime = 0;
         
         this.trail = [];
-        this.maxTrailLength = 4;
+        this.maxTrailLength = 8;
         
         this.flashTimer = 0;
         this.isFlashing = false;
