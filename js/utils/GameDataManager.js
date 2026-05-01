@@ -16,6 +16,8 @@ class GameDataManager {
         
         this.currency = 500;
         
+        this.highestWaveIndex = 0;
+        
         this.loadData();
     }
     
@@ -28,6 +30,7 @@ class GameDataManager {
                 this.inventory = data.inventory || { equipment: [], pilots: [] };
                 this.equipment = data.equipment || { weapon: null, armor: null, engine: null, chip: null };
                 this.pilot = data.pilot || null;
+                this.highestWaveIndex = data.highestWaveIndex || 0;
             }
         } catch (e) {
             console.log('No saved data found');
@@ -40,12 +43,26 @@ class GameDataManager {
                 currency: this.currency,
                 inventory: this.inventory,
                 equipment: this.equipment,
-                pilot: this.pilot
+                pilot: this.pilot,
+                highestWaveIndex: this.highestWaveIndex
             };
             localStorage.setItem('thunderFighterData', JSON.stringify(data));
         } catch (e) {
             console.log('Failed to save data');
         }
+    }
+    
+    updateHighestWave(waveIndex) {
+        if (waveIndex > this.highestWaveIndex) {
+            this.highestWaveIndex = waveIndex;
+            this.saveData();
+            return true;
+        }
+        return false;
+    }
+    
+    getHighestLevel() {
+        return Math.floor(this.highestWaveIndex / Constants.DIFFICULTY_CONFIG.wavesPerLevel) + 1;
     }
     
     addCurrency(amount) {

@@ -222,15 +222,33 @@ const Constants = {
         },
         BOSS: {
             name: 'boss',
-            width: 80,
-            height: 64,
-            hp: 400,
-            speed: 1.0,
-            score: 8000,
+            width: 100,
+            height: 80,
+            hp: 800,
+            speed: 1.2,
+            score: 15000,
             color: '#ff0066',
-            fireRate: 700,
-            bulletSpeed: 6,
-            bulletDamage: 25
+            fireRate: 500,
+            bulletSpeed: 7,
+            bulletDamage: 35
+        }
+    },
+    
+    DIFFICULTY_CONFIG: {
+        wavesPerLevel: 8,
+        
+        normalEnemyScaling: {
+            hp: { levelMultiplier: 0.40, waveMultiplier: 0.06 },
+            bulletDamage: { levelMultiplier: 0.25, waveMultiplier: 0.04 },
+            speed: { levelMultiplier: 0.10, waveMultiplier: 0.02 },
+            score: { levelMultiplier: 0.50, waveMultiplier: 0.08 }
+        },
+        
+        bossScaling: {
+            hp: { levelMultiplier: 0.60, waveMultiplier: 0.10 },
+            bulletDamage: { levelMultiplier: 0.40, waveMultiplier: 0.06 },
+            speed: { levelMultiplier: 0.15, waveMultiplier: 0.03 },
+            score: { levelMultiplier: 0.80, waveMultiplier: 0.12 }
         }
     },
     

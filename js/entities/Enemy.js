@@ -1,6 +1,19 @@
 class Enemy extends Entity {
-    constructor(type = 'SMALL', x, y) {
+    constructor(type = 'SMALL', x, y, waveIndex = 0) {
         const enemyData = Constants.ENEMY_TYPES[type] || Constants.ENEMY_TYPES.SMALL;
+        
+        const isBoss = type === 'BOSS';
+        const scaling = this.getScaling(type, waveIndex);
+        
+        const scaledHp = Math.floor(enemyData.hp * scaling.hp);
+        const scaledSpeed = enemyData.speed * scaling.speed;
+        const scaledScore = Math.floor(enemyData.score * scaling.score);
+        const scaledBulletDamage = Math.floor(enemyData.bulletDamage * scaling.bulletDamage);
+        const scaledBulletSpeed = enemyData.bulletSpeed * Math.min(scaling.speed, 1.5);
+        
+        const scaledFireRate = isBoss 
+            ? Math.max(300, enemyData.fireRate * Math.max(0.7, 1 - (scaling.hp - 1) * 0.05))
+            : enemyData.fireRate;
         
         super(
             x || Utils.random(enemyData.width / 2, Constants.CANVAS_WIDTH - enemyData.width / 2),
@@ -10,14 +23,18 @@ class Enemy extends Entity {
         );
         
         this.type = enemyData.name;
-        this.hp = enemyData.hp;
-        this.maxHp = enemyData.hp;
-        this.speed = enemyData.speed;
-        this.score = enemyData.score;
+        this.hp = scaledHp;
+        this.maxHp = scaledHp;
+        this.speed = scaledSpeed;
+        this.score = scaledScore;
         this.color = enemyData.color;
-        this.fireRate = enemyData.fireRate;
-        this.bulletSpeed = enemyData.bulletSpeed;
-        this.bulletDamage = enemyData.bulletDamage;
+        this.fireRate = Math.floor(scaledFireRate);
+        this.bulletSpeed = scaledBulletSpeed;
+        this.bulletDamage = scaledBulletDamage;
+        
+        this.waveIndex = waveIndex;
+        this.scaling = scaling;
+        this.isBossEnemy = isBoss;
         
         this.lastFireTime = Utils.getTimestamp();
         
@@ -52,6 +69,31 @@ class Enemy extends Entity {
             this.targetY = 100;
             this.isEntering = true;
         }
+    }
+    
+    getScaling(type, waveIndex) {
+        const isBoss = type === 'BOSS';
+        const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
+        
+        const level = Math.floor(waveIndex / wavesPerLevel) + 1;
+        const waveInLevel = waveIndex % wavesPerLevel;
+        
+        const config = isBoss 
+            ? Constants.DIFFICULTY_CONFIG.bossScaling 
+            : Constants.DIFFICULTY_CONFIG.normalEnemyScaling;
+        
+        const getMultiplier = (stat) => {
+            const levelMult = 1 + (level - 1) * config[stat].levelMultiplier;
+            const waveMult = 1 + waveInLevel * config[stat].waveMultiplier;
+            return levelMult * waveMult;
+        };
+        
+        return {
+            hp: getMultiplier('hp'),
+            bulletDamage: getMultiplier('bulletDamage'),
+            speed: getMultiplier('speed'),
+            score: getMultiplier('score')
+        };
     }
     
     getMovePatternByType() {

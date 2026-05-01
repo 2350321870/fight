@@ -1301,6 +1301,42 @@ body {
     transition: all 0.3s;
 }
 
+.level-progress-info {
+    text-align: center;
+    margin: 15px 0;
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 204, 0, 0.3);
+}
+
+.level-progress-info .progress-label {
+    color: #aaa;
+    font-size: 13px;
+    margin-right: 8px;
+}
+
+.level-progress-info .progress-value {
+    color: #ffcc00;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.level-progress-info .progress-wave {
+    color: #888;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.menu-buttons .continue-btn {
+    background: linear-gradient(135deg, #00cc66, #009944);
+}
+
+.menu-buttons .continue-btn:hover {
+    background: linear-gradient(135deg, #00dd77, #00aa55);
+    transform: scale(1.05);
+}
+
 .pilot-level {
     font-size: 11px;
     color: #ffcc00;

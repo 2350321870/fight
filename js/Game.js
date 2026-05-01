@@ -76,7 +76,11 @@ class Game {
         document.getElementById('helpBtn').addEventListener('click', () => this.showHelpScreen());
         
         document.getElementById('backToMenuBtn').addEventListener('click', () => this.showStartScreen());
-        document.getElementById('confirmShipBtn').addEventListener('click', () => this.startGame());
+        document.getElementById('confirmShipBtn').addEventListener('click', () => this.startGame(0));
+        document.getElementById('continueFromHighestBtn').addEventListener('click', () => {
+            const highestWave = this.gameDataManager.highestWaveIndex || 0;
+            this.startGame(highestWave);
+        });
         
         document.querySelectorAll('.ship-card').forEach(card => {
             card.addEventListener('click', () => {
@@ -218,7 +222,7 @@ class Game {
         const waveConfig = Constants.WAVE_CONFIG[this.waveIndex % Constants.WAVE_CONFIG.length];
         const enemyType = Utils.pickRandom(waveConfig.enemies);
         
-        const enemy = new Enemy(enemyType.type);
+        const enemy = new Enemy(enemyType.type, null, null, this.waveIndex);
         this.enemies.push(enemy);
         this.enemiesRemaining--;
     }
@@ -378,7 +382,12 @@ class Game {
     
     nextWave() {
         this.waveIndex++;
-        this.level = Math.floor(this.waveIndex / Constants.WAVE_CONFIG.length) + 1;
+        
+        const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
+        this.level = Math.floor(this.waveIndex / wavesPerLevel) + 1;
+        const waveInLevel = (this.waveIndex % wavesPerLevel) + 1;
+        
+        this.gameDataManager.updateHighestWave(this.waveIndex);
         
         this.giveWaveReward();
         
@@ -387,7 +396,7 @@ class Game {
         this.spawnDelay = waveConfig.delay;
         this.lastSpawnTime = 0;
         
-        this.showWaveAnnounce(`第 ${this.waveIndex + 1} 波`);
+        this.showWaveAnnounce(`关卡 ${this.level} - 第 ${waveInLevel} 波`);
     }
     
     giveWaveReward() {
@@ -601,6 +610,30 @@ class Game {
         this.state = Constants.GAME_STATES.SELECT;
         this.hideAllScreens();
         this.uiElements.selectScreen.classList.remove('hidden');
+        
+        const highestWave = this.gameDataManager.highestWaveIndex || 0;
+        const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
+        const highestLevel = Math.floor(highestWave / wavesPerLevel) + 1;
+        const waveInLevel = (highestWave % wavesPerLevel) + 1;
+        
+        const levelDisplay = document.getElementById('highestLevelDisplay');
+        const waveDisplay = document.getElementById('highestWaveDisplay');
+        const continueBtn = document.getElementById('continueFromHighestBtn');
+        
+        if (levelDisplay) {
+            levelDisplay.textContent = `关卡 ${highestLevel}`;
+        }
+        if (waveDisplay) {
+            waveDisplay.textContent = highestWave === 0 ? '(未开始)' : `(第 ${waveInLevel} 波)`;
+        }
+        if (continueBtn) {
+            if (highestWave === 0) {
+                continueBtn.style.display = 'none';
+            } else {
+                continueBtn.style.display = '';
+                continueBtn.textContent = `从关卡 ${highestLevel} 继续`;
+            }
+        }
     }
     
     showEquipmentScreen() {
@@ -1249,7 +1282,7 @@ class Game {
         });
     }
     
-    startGame() {
+    startGame(startWaveIndex = 0) {
         this.player = new Player(this.selectedShipType);
         
         this.gameDataManager.applyToPlayer(this.player);
@@ -1260,11 +1293,14 @@ class Game {
         this.powerUps = [];
         this.explosions = [];
         
-        this.level = 1;
-        this.waveIndex = 0;
+        this.waveIndex = startWaveIndex;
+        const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
+        this.level = Math.floor(this.waveIndex / wavesPerLevel) + 1;
+        const waveInLevel = (this.waveIndex % wavesPerLevel) + 1;
+        
         this.lastSpawnTime = 0;
         
-        const waveConfig = Constants.WAVE_CONFIG[0];
+        const waveConfig = Constants.WAVE_CONFIG[this.waveIndex % Constants.WAVE_CONFIG.length];
         this.enemiesRemaining = waveConfig.enemies.reduce((sum, e) => sum + e.count, 0);
         this.spawnDelay = waveConfig.delay;
         
@@ -1275,7 +1311,11 @@ class Game {
         this.uiElements.hud.classList.remove('hidden');
         this.uiElements.mobileControls.classList.remove('hidden');
         
-        this.showWaveAnnounce('第 1 波');
+        if (this.waveIndex === 0) {
+            this.showWaveAnnounce('关卡 1 - 第 1 波');
+        } else {
+            this.showWaveAnnounce(`关卡 ${this.level} - 第 ${waveInLevel} 波`);
+        }
     }
     
     pauseGame() {
