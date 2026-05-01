@@ -60,7 +60,7 @@ class Player extends Entity {
     update(deltaTime, inputSystem) {
         if (!this.isActive) return;
         
-        const direction = inputSystem.getDirection();
+        const direction = inputSystem.getDirection(this.x, this.y);
         this.vx = direction.x * this.speed;
         this.vy = direction.y * this.speed;
         

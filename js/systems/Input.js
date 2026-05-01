@@ -4,24 +4,23 @@ class InputSystem {
         this.keyJustPressed = {};
         this.lastKeyPressed = {};
         
-        this.joystick = {
+        this.touchFollow = {
             isActive: false,
             touchId: null,
-            centerX: 0,
-            centerY: 0,
-            outerRadius: 40,
-            innerRadius: 16,
+            targetX: 0,
+            targetY: 0,
+            currentX: 0,
+            currentY: 0,
             dx: 0,
-            dy: 0,
-            element: null,
-            outerElement: null,
-            innerElement: null
+            dy: 0
         };
         
         this.mobileBombJustPressed = false;
         this.mobilePauseJustPressed = false;
         
         this.autoShoot = true;
+        
+        this.canvas = null;
         
         this.setupListeners();
     }
@@ -43,109 +42,135 @@ class InputSystem {
             this.keys[e.code] = false;
         });
         
-        this.setupJoystickListeners();
+        this.canvas = document.getElementById('gameCanvas');
+        this.setupTouchFollowListeners();
         this.setupButtonListeners();
     }
     
-    setupJoystickListeners() {
-        const joystickArea = document.getElementById('joystick-area');
-        const joystickOuter = document.getElementById('joystick-outer');
-        const joystickInner = document.getElementById('joystick-inner');
+    setupTouchFollowListeners() {
+        const canvas = this.canvas;
+        if (!canvas) return;
         
-        if (!joystickArea || !joystickOuter || !joystickInner) {
-            return;
-        }
-        
-        this.joystick.element = joystickArea;
-        this.joystick.outerElement = joystickOuter;
-        this.joystick.innerElement = joystickInner;
-        
-        const updateJoystickCenter = () => {
-            const rect = joystickArea.getBoundingClientRect();
-            this.joystick.centerX = rect.left + rect.width / 2;
-            this.joystick.centerY = rect.top + rect.height / 2;
+        const isButtonArea = (clientX, clientY) => {
+            const bombBtn = document.getElementById('mobile-bomb-btn');
+            const pauseBtn = document.getElementById('mobile-pause-btn');
+            
+            if (bombBtn) {
+                const rect = bombBtn.getBoundingClientRect();
+                if (clientX >= rect.left && clientX <= rect.right &&
+                    clientY >= rect.top && clientY <= rect.bottom) {
+                    return true;
+                }
+            }
+            
+            if (pauseBtn) {
+                const rect = pauseBtn.getBoundingClientRect();
+                if (clientX >= rect.left && clientX <= rect.right &&
+                    clientY >= rect.top && clientY <= rect.bottom) {
+                    return true;
+                }
+            }
+            
+            return false;
         };
         
-        updateJoystickCenter();
-        window.addEventListener('resize', updateJoystickCenter);
+        const getCanvasPosition = (clientX, clientY) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        };
         
         const handleTouchStart = (e) => {
-            if (this.joystick.isActive) return;
-            
             const touch = e.touches[0];
-            const rect = joystickArea.getBoundingClientRect();
             
-            if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-                
-                e.preventDefault();
-                this.joystick.isActive = true;
-                this.joystick.touchId = touch.identifier;
-                
-                this.updateJoystickPosition(touch.clientX, touch.clientY);
+            if (isButtonArea(touch.clientX, touch.clientY)) {
+                return;
             }
+            
+            const pos = getCanvasPosition(touch.clientX, touch.clientY);
+            
+            this.touchFollow.isActive = true;
+            this.touchFollow.touchId = touch.identifier;
+            this.touchFollow.targetX = pos.x;
+            this.touchFollow.targetY = pos.y;
+            this.touchFollow.currentX = pos.x;
+            this.touchFollow.currentY = pos.y;
+            
+            e.preventDefault();
         };
         
         const handleTouchMove = (e) => {
-            if (!this.joystick.isActive) return;
+            if (!this.touchFollow.isActive) return;
             
             for (const touch of e.touches) {
-                if (touch.identifier === this.joystick.touchId) {
+                if (touch.identifier === this.touchFollow.touchId) {
+                    const pos = getCanvasPosition(touch.clientX, touch.clientY);
+                    this.touchFollow.targetX = pos.x;
+                    this.touchFollow.currentX = pos.x;
+                    this.touchFollow.currentY = pos.y;
                     e.preventDefault();
-                    this.updateJoystickPosition(touch.clientX, touch.clientY);
                     break;
                 }
             }
         };
         
         const handleTouchEnd = (e) => {
-            if (!this.joystick.isActive) return;
+            if (!this.touchFollow.isActive) return;
             
             for (const touch of e.changedTouches) {
-                if (touch.identifier === this.joystick.touchId) {
-                    this.resetJoystick();
+                if (touch.identifier === this.touchFollow.touchId) {
+                    this.resetTouchFollow();
                     break;
                 }
             }
         };
         
         const handleMouseDown = (e) => {
-            if (this.joystick.isActive) return;
-            
-            const rect = joystickArea.getBoundingClientRect();
-            if (e.clientX >= rect.left && e.clientX <= rect.right &&
-                e.clientY >= rect.top && e.clientY <= rect.bottom) {
-                
-                e.preventDefault();
-                this.joystick.isActive = true;
-                this.joystick.touchId = 'mouse';
-                
-                this.updateJoystickPosition(e.clientX, e.clientY);
-                
-                const handleMouseMove = (moveEvent) => {
-                    if (this.joystick.touchId === 'mouse') {
-                        this.updateJoystickPosition(moveEvent.clientX, moveEvent.clientY);
-                    }
-                };
-                
-                const handleMouseUp = () => {
-                    if (this.joystick.touchId === 'mouse') {
-                        this.resetJoystick();
-                    }
-                    document.removeEventListener('mousemove', handleMouseMove);
-                    document.removeEventListener('mouseup', handleMouseUp);
-                };
-                
-                document.addEventListener('mousemove', handleMouseMove);
-                document.addEventListener('mouseup', handleMouseUp);
+            if (isButtonArea(e.clientX, e.clientY)) {
+                return;
             }
+            
+            const pos = getCanvasPosition(e.clientX, e.clientY);
+            
+            this.touchFollow.isActive = true;
+            this.touchFollow.touchId = 'mouse';
+            this.touchFollow.targetX = pos.x;
+            this.touchFollow.targetY = pos.y;
+            this.touchFollow.currentX = pos.x;
+            this.touchFollow.currentY = pos.y;
+            
+            const handleMouseMove = (moveEvent) => {
+                if (this.touchFollow.touchId === 'mouse') {
+                    const movePos = getCanvasPosition(moveEvent.clientX, moveEvent.clientY);
+                    this.touchFollow.targetX = movePos.x;
+                    this.touchFollow.currentX = movePos.x;
+                    this.touchFollow.currentY = movePos.y;
+                }
+            };
+            
+            const handleMouseUp = () => {
+                if (this.touchFollow.touchId === 'mouse') {
+                    this.resetTouchFollow();
+                }
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.removeEventListener('mouseup', handleMouseUp);
+            };
+            
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            
+            e.preventDefault();
         };
         
-        joystickArea.addEventListener('touchstart', handleTouchStart, { passive: false });
+        canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
         document.addEventListener('touchmove', handleTouchMove, { passive: false });
         document.addEventListener('touchend', handleTouchEnd);
         
-        joystickArea.addEventListener('mousedown', handleMouseDown);
+        canvas.addEventListener('mousedown', handleMouseDown);
     }
     
     setupButtonListeners() {
@@ -173,42 +198,20 @@ class InputSystem {
         }
     }
     
-    updateJoystickPosition(clientX, clientY) {
-        if (!this.joystick.element) return;
-        
-        const rect = this.joystick.element.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        
-        let dx = clientX - centerX;
-        let dy = clientY - centerY;
-        
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        if (distance > this.joystick.outerRadius) {
-            const angle = Math.atan2(dy, dx);
-            dx = Math.cos(angle) * this.joystick.outerRadius;
-            dy = Math.sin(angle) * this.joystick.outerRadius;
-        }
-        
-        this.joystick.dx = dx / this.joystick.outerRadius;
-        this.joystick.dy = dy / this.joystick.outerRadius;
-        
-        if (this.joystick.innerElement) {
-            this.joystick.innerElement.style.transform = 
-                `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-        }
+    resetTouchFollow() {
+        this.touchFollow.isActive = false;
+        this.touchFollow.touchId = null;
+        this.touchFollow.targetX = 0;
+        this.touchFollow.targetY = 0;
+        this.touchFollow.currentX = 0;
+        this.touchFollow.currentY = 0;
+        this.touchFollow.dx = 0;
+        this.touchFollow.dy = 0;
     }
     
-    resetJoystick() {
-        this.joystick.isActive = false;
-        this.joystick.touchId = null;
-        this.joystick.dx = 0;
-        this.joystick.dy = 0;
-        
-        if (this.joystick.innerElement) {
-            this.joystick.innerElement.style.transform = 'translate(-50%, -50%)';
-        }
+    setPlayerPosition(playerX, playerY) {
+        this.playerX = playerX;
+        this.playerY = playerY;
     }
     
     update() {
@@ -233,7 +236,7 @@ class InputSystem {
         return codes.some(code => this.isKeyJustPressed(code));
     }
     
-    getDirection() {
+    getDirection(playerX, playerY) {
         let dx = 0;
         let dy = 0;
         
@@ -242,14 +245,17 @@ class InputSystem {
         if (this.isAnyKeyDown(Constants.KEYS.UP)) dy -= 1;
         if (this.isAnyKeyDown(Constants.KEYS.DOWN)) dy += 1;
         
-        if (this.joystick.isActive) {
-            const joystickDx = this.joystick.dx;
-            const joystickDy = this.joystick.dy;
+        if (dx === 0 && dy === 0 && this.touchFollow.isActive) {
+            const targetX = this.touchFollow.currentX;
+            const targetY = this.touchFollow.currentY;
             
-            if (isFinite(joystickDx) && isFinite(joystickDy) &&
-                (Math.abs(joystickDx) > 0.01 || Math.abs(joystickDy) > 0.01)) {
-                dx = joystickDx;
-                dy = joystickDy;
+            const deltaX = targetX - playerX;
+            const deltaY = targetY - playerY;
+            const dist = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            if (dist > 3) {
+                dx = deltaX / dist;
+                dy = deltaY / dist;
             }
         }
         
@@ -294,7 +300,7 @@ class InputSystem {
     reset() {
         this.keys = {};
         this.keyJustPressed = {};
-        this.resetJoystick();
+        this.resetTouchFollow();
         this.mobileBombJustPressed = false;
         this.mobilePauseJustPressed = false;
     }

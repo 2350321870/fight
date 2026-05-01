@@ -14,7 +14,7 @@ const Constants = {
         {
             name: '猎鹰 I',
             color: '#00ff00',
-            speed: 7,
+            speed: 12,
             fireRate: 200,
             maxHp: 1,
             bulletType: 'single',
@@ -25,7 +25,7 @@ const Constants = {
         {
             name: '闪电 II',
             color: '#00aaff',
-            speed: 6,
+            speed: 11,
             fireRate: 180,
             maxHp: 2,
             bulletType: 'double',
@@ -36,7 +36,7 @@ const Constants = {
         {
             name: '烈焰 III',
             color: '#ff6600',
-            speed: 5,
+            speed: 10,
             fireRate: 160,
             maxHp: 3,
             bulletType: 'triple',
