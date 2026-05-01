@@ -1,5 +1,5 @@
 class PowerUp extends Entity {
-    constructor(type, x, y) {
+    constructor(type, x, y, extraData = null) {
         const powerUpData = type || Utils.getRandomPowerUpType();
         
         super(x, y, 30, 30);
@@ -8,6 +8,7 @@ class PowerUp extends Entity {
         this.color = powerUpData.color;
         this.symbol = powerUpData.symbol;
         this.duration = powerUpData.duration;
+        this.extraData = extraData;
         
         this.speed = 2;
         this.rotationAngle = 0;
@@ -78,6 +79,15 @@ class PowerUp extends Entity {
                 break;
             case 'score':
                 player.addScore(500);
+                break;
+            case 'rage':
+                player.setRage(this.duration);
+                break;
+            case 'wingman':
+                player.addWingman();
+                break;
+            case 'magnet':
+                player.setMagnet(this.duration);
                 break;
         }
     }
