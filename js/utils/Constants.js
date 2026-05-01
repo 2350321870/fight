@@ -121,33 +121,18 @@ const Constants = {
     },
     
     PILOT_DATA: [
-        { id: 1, name: '小雪', rarity: 'R', stats: { atk: 3, def: 1 }, skill: '基础训练', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20anime%20girl%20pilot%20in%20blue%20uniform%20soft%20smile%20white%20hair%20blue%20eyes%20portrait%20simple%20background&image_size=portrait_4_3' },
-        { id: 2, name: '美玲', rarity: 'R', stats: { hp: 15, speed: 0.5 }, skill: '敏捷训练', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pretty%20anime%20girl%20pilot%20orange%20hair%20ponytail%20energetic%20yellow%20uniform%20sporty%20portrait&image_size=portrait_4_3' },
-        { id: 3, name: '小燕', rarity: 'R', stats: { critRate: 0.03, atk: 2 }, skill: '精准训练', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=shy%20anime%20girl%20pilot%20black%20short%20hair%20glasses%20purple%20uniform%2 intelligent%20look%20portrait&image_size=portrait_4_3' },
-        
-        { id: 4, name: '琳娜', rarity: 'SR', stats: { atk: 8, def: 3 }, skill: '火力支援', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=confident%20anime%20girl%20pilot%20blonde%20long%20hair%20red%20military%20uniform%20serious%20determined%20portrait&image_size=portrait_4_3' },
-        { id: 5, name: '艾拉', rarity: 'SR', stats: { hp: 40, def: 5 }, skill: '防御姿态', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=gentle%20anime%20girl%20pilot%20pink%20hair%20kind%20smile%20white%20medic%20uniform%20caring%20expression%20portrait&image_size=portrait_4_3' },
-        { id: 6, name: '菲奥娜', rarity: 'SR', stats: { critRate: 0.06, critDmg: 0.15 }, skill: '致命一击', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=sassy%20anime%20girl%20pilot%20red%20hair%20wink%20green%20eyes%20sniper%20uniform%2 mischievous%20portrait&image_size=portrait_4_3' },
-        
-        { id: 7, name: '塞丽娜', rarity: 'SSR', stats: { atk: 15, critRate: 0.05 }, skill: '歼灭模式', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20anime%20girl%20ace%20pilot%20silver%20hair%20icy%20blue%20eyes%20elite%20black%20uniform%20fierce%20expression%20portrait&image_size=portrait_4_3' },
-        { id: 8, name: '露娜', rarity: 'SSR', stats: { def: 10, hp: 60, speed: 1 }, skill: '生存本能', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mysterious%20anime%20girl%20pilot%20purple%20long%20hair%2 starry%20eyes%20navy%20blue%20uniform%2 magical%20aura%20portrait&image_size=portrait_4_3' },
-        { id: 9, name: '艾琳娜', rarity: 'SSR', stats: { critRate: 0.1, critDmg: 0.25 }, skill: '暴击精通', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=sexy%20anime%20girl%20pilot%20auburn%20hair%20golden%20eyes%2 sultry%20look%20tight%20red%20uniform% glamorous%20portrait&image_size=portrait_4_3' },
-        
-        { id: 10, name: '蕾娜斯', rarity: 'UR', stats: { atk: 25, critRate: 0.08, critDmg: 0.15 }, skill: '绝对火力', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=legendary%20anime%20ace%20pilot%20flaming%20red%20hair%2 fiery%20orange%20eyes%2 burning%20aura%2 heroic%20black%20and%20red%20uniform%20epic%20portrait&image_size=portrait_4_3' },
-        { id: 11, name: '雅典娜', rarity: 'UR', stats: { def: 18, hp: 100, speed: 2 }, skill: '战争女神', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=divine%20anime%20goddess%20pilot%20golden%20blonde%20hair%2 crown%2 shining%20blue%20eyes%2 white%20and%20gold%20greek%20armor%20majestic%20portrait&image_size=portrait_4_3' },
-        { id: 12, name: '阿尔忒弥斯', rarity: 'UR', stats: { critRate: 0.15, critDmg: 0.35, atk: 10 }, skill: '月神之怒', 
-          avatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mystical%20anime%20moon%20goddess%20pilot%20silver%20white%2 hair%2 glowing%2 pale%20purple%2 eyes%2 crescent%20moon%2 symbol%2 dark%20blue%2 and%2 silver%2 uniform%2 ethereal%20portrait&image_size=portrait_4_3' }
+        { id: 1, name: '小雪', rarity: 'R', stats: { atk: 3, def: 1 }, skill: '基础训练', avatar: 'imgs/tx1.jpeg' },
+        { id: 2, name: '美玲', rarity: 'R', stats: { hp: 15, speed: 0.5 }, skill: '敏捷训练', avatar: 'imgs/tx2.jpeg' },
+        { id: 3, name: '小燕', rarity: 'R', stats: { critRate: 0.03, atk: 2 }, skill: '精准训练', avatar: 'imgs/tx3.jpeg' },
+        { id: 4, name: '琳娜', rarity: 'SR', stats: { atk: 8, def: 3 }, skill: '火力支援', avatar: 'imgs/tx4.jpeg' },
+        { id: 5, name: '艾拉', rarity: 'SR', stats: { hp: 40, def: 5 }, skill: '防御姿态', avatar: 'imgs/tx5.jpeg' },
+        { id: 6, name: '菲奥娜', rarity: 'SR', stats: { critRate: 0.06, critDmg: 0.15 }, skill: '致命一击', avatar: 'imgs/tx6.jpeg' },
+        { id: 7, name: '塞丽娜', rarity: 'SSR', stats: { atk: 15, critRate: 0.05 }, skill: '歼灭模式', avatar: 'imgs/tx7.jpeg' },
+        { id: 8, name: '露娜', rarity: 'SSR', stats: { def: 10, hp: 60, speed: 1 }, skill: '生存本能', avatar: 'imgs/tx8.jpeg' },
+        { id: 9, name: '艾琳娜', rarity: 'SSR', stats: { critRate: 0.1, critDmg: 0.25 }, skill: '暴击精通', avatar: 'imgs/tx9.jpeg' },
+        { id: 10, name: '蕾娜斯', rarity: 'UR', stats: { atk: 25, critRate: 0.08, critDmg: 0.15 }, skill: '绝对火力', avatar: 'imgs/tx10.jpeg' },
+        { id: 11, name: '雅典娜', rarity: 'UR', stats: { def: 18, hp: 100, speed: 2 }, skill: '战争女神', avatar: 'imgs/tx11.jpeg' },
+        { id: 12, name: '阿尔忒弥斯', rarity: 'UR', stats: { critRate: 0.15, critDmg: 0.35, atk: 10 }, skill: '月神之怒', avatar: 'imgs/tx12.jpeg' }
     ],
     
     GACHA_COST: {
