@@ -220,6 +220,18 @@ const Constants = {
             bulletSpeed: 5,
             bulletDamage: 18
         },
+        MINI_BOSS: {
+            name: 'miniboss',
+            width: 70,
+            height: 60,
+            hp: 300,
+            speed: 1.0,
+            score: 5000,
+            color: '#ff00aa',
+            fireRate: 800,
+            bulletSpeed: 6,
+            bulletDamage: 25
+        },
         BOSS: {
             name: 'boss',
             width: 100,
@@ -235,7 +247,7 @@ const Constants = {
     },
     
     DIFFICULTY_CONFIG: {
-        wavesPerLevel: 8,
+        wavesPerLevel: 30,
         
         normalEnemyScaling: {
             hp: { levelMultiplier: 0.40, waveMultiplier: 0.06 },
@@ -340,6 +352,17 @@ const Constants = {
                 ORANGE: 0
             }
         },
+        MINI_BOSS: {
+            dropChance: 1,
+            rarities: {
+                COMMON: 0,
+                GREEN: 0.15,
+                BLUE: 0.45,
+                PURPLE: 0.35,
+                ORANGE: 0.05
+            },
+            dropCount: [1, 2]
+        },
         BOSS: {
             dropChance: 1,
             rarities: {
@@ -393,11 +416,33 @@ const Constants = {
     WAVE_CONFIG: [
         { enemies: [{ type: 'SMALL', count: 5 }], delay: 1000 },
         { enemies: [{ type: 'SMALL', count: 8 }], delay: 800 },
-        { enemies: [{ type: 'SMALL', count: 5 }, { type: 'MEDIUM', count: 2 }], delay: 900 },
+        { enemies: [{ type: 'SMALL', count: 6 }, { type: 'MEDIUM', count: 2 }], delay: 900 },
         { enemies: [{ type: 'MEDIUM', count: 5 }], delay: 1000 },
-        { enemies: [{ type: 'MEDIUM', count: 4 }, { type: 'LARGE', count: 1 }], delay: 1100 },
+        { enemies: [{ type: 'MEDIUM', count: 5 }, { type: 'LARGE', count: 1 }], delay: 1000 },
         { enemies: [{ type: 'SMALL', count: 10 }, { type: 'MEDIUM', count: 3 }], delay: 700 },
-        { enemies: [{ type: 'LARGE', count: 3 }], delay: 1200 },
+        { enemies: [{ type: 'MEDIUM', count: 6 }, { type: 'LARGE', count: 2 }], delay: 900 },
+        { enemies: [{ type: 'LARGE', count: 3 }], delay: 1100 },
+        { enemies: [{ type: 'MINI_BOSS', count: 1 }], delay: 0 },
+        { enemies: [{ type: 'SMALL', count: 12 }, { type: 'MEDIUM', count: 4 }], delay: 650 },
+        { enemies: [{ type: 'MEDIUM', count: 8 }], delay: 800 },
+        { enemies: [{ type: 'MEDIUM', count: 6 }, { type: 'LARGE', count: 3 }], delay: 800 },
+        { enemies: [{ type: 'LARGE', count: 4 }], delay: 1000 },
+        { enemies: [{ type: 'SMALL', count: 15 }, { type: 'MEDIUM', count: 5 }], delay: 600 },
+        { enemies: [{ type: 'MEDIUM', count: 8 }, { type: 'LARGE', count: 3 }], delay: 750 },
+        { enemies: [{ type: 'LARGE', count: 5 }], delay: 900 },
+        { enemies: [{ type: 'MEDIUM', count: 10 }, { type: 'LARGE', count: 4 }], delay: 700 },
+        { enemies: [{ type: 'MINI_BOSS', count: 1 }], delay: 0 },
+        { enemies: [{ type: 'SMALL', count: 18 }, { type: 'MEDIUM', count: 6 }], delay: 550 },
+        { enemies: [{ type: 'MEDIUM', count: 10 }], delay: 700 },
+        { enemies: [{ type: 'MEDIUM', count: 8 }, { type: 'LARGE', count: 4 }], delay: 700 },
+        { enemies: [{ type: 'LARGE', count: 6 }], delay: 850 },
+        { enemies: [{ type: 'SMALL', count: 20 }, { type: 'MEDIUM', count: 8 }], delay: 500 },
+        { enemies: [{ type: 'MEDIUM', count: 10 }, { type: 'LARGE', count: 5 }], delay: 650 },
+        { enemies: [{ type: 'LARGE', count: 7 }], delay: 800 },
+        { enemies: [{ type: 'MEDIUM', count: 12 }, { type: 'LARGE', count: 6 }], delay: 600 },
+        { enemies: [{ type: 'MINI_BOSS', count: 1 }], delay: 0 },
+        { enemies: [{ type: 'LARGE', count: 8 }], delay: 700 },
+        { enemies: [{ type: 'MEDIUM', count: 15 }, { type: 'LARGE', count: 8 }], delay: 500 },
         { enemies: [{ type: 'BOSS', count: 1 }], delay: 0 }
     ],
     

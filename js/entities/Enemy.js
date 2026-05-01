@@ -2,7 +2,7 @@ class Enemy extends Entity {
     constructor(type = 'SMALL', x, y, waveIndex = 0) {
         const enemyData = Constants.ENEMY_TYPES[type] || Constants.ENEMY_TYPES.SMALL;
         
-        const isBoss = type === 'BOSS';
+        const isBoss = type === 'BOSS' || type === 'MINI_BOSS';
         const scaling = Enemy.getScaling(type, waveIndex);
         
         const scaledHp = Math.floor(enemyData.hp * scaling.hp);
@@ -62,13 +62,13 @@ class Enemy extends Entity {
         this.reappearCount = 0;
         this.maxReappears = 1;
         
-        if (this.type === 'boss') {
+        if (this.type === 'boss' || this.type === 'miniboss') {
             this.y = -this.height;
-            this.targetY = 100;
+            this.targetY = this.type === 'miniboss' ? 80 : 100;
             this.isEntering = true;
             
             this.skillCooldownTimer = 0;
-            this.skillCooldownDuration = 3000;
+            this.skillCooldownDuration = this.type === 'miniboss' ? 4000 : 3000;
             this.isChargingSkill = false;
             this.chargingSkillTimer = 0;
             this.chargingSkillDuration = 800;
@@ -80,7 +80,7 @@ class Enemy extends Entity {
     }
     
     static getScaling(type, waveIndex) {
-        const isBoss = type === 'BOSS';
+        const isBoss = type === 'BOSS' || type === 'MINI_BOSS';
         const wavesPerLevel = Constants.DIFFICULTY_CONFIG.wavesPerLevel;
         
         const level = Math.floor(waveIndex / wavesPerLevel) + 1;
@@ -113,6 +113,7 @@ class Enemy extends Entity {
             case 'large':
                 return 'sine';
             case 'boss':
+            case 'miniboss':
                 return 'bossPattern';
             default:
                 return 'straight';
@@ -122,7 +123,7 @@ class Enemy extends Entity {
     update(deltaTime, playerX, playerY) {
         if (!this.isActive) return;
         
-        if (this.type === 'boss' && this.isEntering) {
+        if ((this.type === 'boss' || this.type === 'miniboss') && this.isEntering) {
             this.y += this.speed;
             if (this.y >= this.targetY) {
                 this.y = this.targetY;
@@ -279,7 +280,7 @@ class Enemy extends Entity {
         if (this.isEntering) return false;
         if (this.isPaused) return false;
         
-        if (this.type === 'boss' && this.currentChargingSkill && this.chargingSkillTimer === 0) {
+        if ((this.type === 'boss' || this.type === 'miniboss') && this.currentChargingSkill && this.chargingSkillTimer === 0) {
             return true;
         }
         
@@ -291,7 +292,7 @@ class Enemy extends Entity {
         
         const bullets = [];
         
-        if (this.type === 'boss') {
+        if (this.type === 'boss' || this.type === 'miniboss') {
             if (this.currentChargingSkill && this.chargingSkillTimer === 0) {
                 const skill = this.currentChargingSkill;
                 this.lastUsedSkill = skill;
@@ -621,7 +622,7 @@ class Enemy extends Entity {
     }
     
     shouldDropPowerUp() {
-        if (this.type === 'boss') {
+        if (this.type === 'boss' || this.type === 'miniboss') {
             return true;
         }
         
@@ -645,6 +646,9 @@ class Enemy extends Entity {
     getEquipmentDropCount() {
         if (this.type === 'boss') {
             const config = Constants.EQUIPMENT_DROP_CONFIG.BOSS;
+            return Utils.randomInt(config.dropCount[0], config.dropCount[1]);
+        } else if (this.type === 'miniboss') {
+            const config = Constants.EQUIPMENT_DROP_CONFIG.MINI_BOSS;
             return Utils.randomInt(config.dropCount[0], config.dropCount[1]);
         }
         return 1;

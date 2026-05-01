@@ -504,7 +504,7 @@ class Game {
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.5);
             border: 3px solid ${color};
             border-radius: 15px;
             padding: 25px 40px;
@@ -526,9 +526,9 @@ class Game {
             style.textContent = `
                 @keyframes equipmentPopup {
                     0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-                    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                    15% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.1); }
                     25% { transform: translate(-50%, -50%) scale(1); }
-                    75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    75% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
                     100% { opacity: 0; transform: translate(-50%, -60%) scale(0.8); }
                 }
             `;
@@ -1005,31 +1005,57 @@ class Game {
         }, 2000);
     }
     
-    showInfoPopup(message) {
-        const popup = document.createElement('div');
-        popup.style.cssText = `
+    showToast(message, type = 'info') {
+        const typeStyles = {
+            info: { bg: 'rgba(0, 0, 0, 0.85)', border: '#666', color: '#fff' },
+            success: { bg: 'rgba(0, 100, 0, 0.85)', border: '#00aa00', color: '#00ff00' },
+            error: { bg: 'rgba(100, 0, 0, 0.85)', border: '#aa0000', color: '#ff6666' },
+            warning: { bg: 'rgba(100, 80, 0, 0.85)', border: '#aa8800', color: '#ffcc00' }
+        };
+        
+        const style = typeStyles[type] || typeStyles.info;
+        
+        const toast = document.createElement('div');
+        toast.style.cssText = `
             position: fixed;
-            top: 50%;
+            bottom: 150px;
             left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.9);
-            border: 2px solid #666;
-            border-radius: 10px;
-            padding: 20px 35px;
+            transform: translateX(-50%) translateY(20px);
+            background: ${style.bg};
+            border: 2px solid ${style.border};
+            border-radius: 8px;
+            padding: 12px 25px;
             z-index: 2000;
             text-align: center;
-            color: #aaa;
+            color: ${style.color};
             font-size: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
         `;
-        popup.textContent = message;
+        toast.textContent = message;
         
-        document.body.appendChild(popup);
+        document.body.appendChild(toast);
         
         setTimeout(() => {
-            if (popup.parentNode) {
-                popup.remove();
-            }
-        }, 1500);
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 10);
+        
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-50%) translateY(-20px)';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 300);
+        }, 2000);
+    }
+    
+    showInfoPopup(message) {
+        this.showToast(message, 'info');
     }
     
     getEquipmentStatsHtml(item) {
@@ -1318,7 +1344,7 @@ class Game {
                     this.updateCurrencyDisplay();
                     refreshDetail();
                 } else {
-                    alert(`升级失败: ${result.reason}`);
+                    this.showToast(`升级失败: ${result.reason}`, 'error');
                 }
             });
         }
@@ -1331,7 +1357,7 @@ class Game {
                     this.updateCurrencyDisplay();
                     refreshDetail();
                 } else {
-                    alert(`升星失败: ${result.reason}`);
+                    this.showToast(`升星失败: ${result.reason}`, 'error');
                 }
             });
         }
@@ -1340,13 +1366,13 @@ class Game {
     doGachaSingle() {
         const gdm = this.gameDataManager;
         if (gdm.currency < Constants.GACHA_COST.single) {
-            alert('钻石不足！');
+            this.showToast('钻石不足！', 'warning');
             return;
         }
         
         const pilot = gdm.gachaSingle();
         if (!pilot) {
-            alert('钻石不足！');
+            this.showToast('钻石不足！', 'warning');
             return;
         }
         
@@ -1357,13 +1383,13 @@ class Game {
     doGachaTen() {
         const gdm = this.gameDataManager;
         if (gdm.currency < Constants.GACHA_COST.ten) {
-            alert('钻石不足！');
+            this.showToast('钻石不足！', 'warning');
             return;
         }
         
         const results = gdm.gachaTen();
         if (!results) {
-            alert('钻石不足！');
+            this.showToast('钻石不足！', 'warning');
             return;
         }
         
@@ -1470,7 +1496,7 @@ class Game {
     async submitScore() {
         const name = this.uiElements.playerName.value.trim();
         if (!name) {
-            alert('请输入你的名字！');
+            this.showToast('请输入你的名字！', 'warning');
             return;
         }
         
@@ -1485,9 +1511,9 @@ class Game {
             });
             
             this.uiElements.nameInput.classList.add('hidden');
-            alert('分数已提交！');
+            this.showToast('分数已提交！', 'success');
         } catch (e) {
-            alert('提交失败，请稍后重试');
+            this.showToast('提交失败，请稍后重试', 'error');
         }
     }
 }
