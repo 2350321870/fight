@@ -737,6 +737,7 @@ class Game {
         const statsHtml = this.getEquipmentStatsHtml(item);
         const upgradeCost = item.level * 50;
         const canUpgrade = item.level < item.maxLevel && this.gameDataManager.currency >= upgradeCost;
+        const sellPrice = this.gameDataManager.getSellPrice(item);
         
         const overlay = document.createElement('div');
         overlay.className = 'popup-overlay';
@@ -748,6 +749,10 @@ class Game {
             <h3>${item.name} <small>Lv.${item.level}/${item.maxLevel}</small></h3>
             <div class="item-stats">
                 ${statsHtml}
+                <div class="stat-row" style="border-top: 2px solid #444; margin-top: 10px; padding-top: 10px;">
+                    <span class="stat-name">出售价格</span>
+                    <span class="stat-value" style="color: #ffaa00;">${sellPrice}💎</span>
+                </div>
             </div>
             <div class="popup-buttons">
                 ${isEquipped ? 
@@ -759,6 +764,9 @@ class Game {
                         升级 (${upgradeCost}💎)
                     </button>` : ''
                 }
+                <button class="popup-btn" id="sellBtn" style="background: linear-gradient(to bottom, #ff4400, #cc2200); color: #fff;">
+                    出售 (+${sellPrice}💎)
+                </button>
                 <button class="popup-btn close-btn" id="closeDetailBtn">关闭</button>
             </div>
         `;
@@ -803,6 +811,74 @@ class Game {
                 }
             });
         }
+        
+        const sellBtn = document.getElementById('sellBtn');
+        if (sellBtn) {
+            sellBtn.addEventListener('click', () => {
+                if (confirm(`确定要出售「${item.name}」吗？\n将获得 ${sellPrice} 💎 钻石`)) {
+                    const result = this.gameDataManager.sellItem(itemId);
+                    if (result) {
+                        this.showSellResultPopup(result);
+                    }
+                    closePopup();
+                    this.renderEquipmentScreen();
+                    this.updateCurrencyDisplay();
+                }
+            });
+        }
+    }
+    
+    showSellResultPopup(result) {
+        if (!result || !result.success) return;
+        
+        const popup = document.createElement('div');
+        popup.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ffaa00;
+            border-radius: 15px;
+            padding: 25px 40px;
+            z-index: 2000;
+            text-align: center;
+            animation: sellPopup 2s ease-out forwards;
+            pointer-events: none;
+        `;
+        
+        popup.innerHTML = `
+            <div style="color: #ffaa00; font-size: 18px; font-weight: bold;">出售成功！</div>
+            <div style="color: #fff; font-size: 16px; margin: 10px 0;">
+                「${result.item.name}」已出售
+            </div>
+            <div style="color: #00ff00; font-size: 22px; font-weight: bold;">
+                +${result.price} 💎
+            </div>
+        `;
+        
+        if (!document.getElementById('sellPopupStyle')) {
+            const style = document.createElement('style');
+            style.id = 'sellPopupStyle';
+            style.textContent = `
+                @keyframes sellPopup {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                    35% { transform: translate(-50%, -50%) scale(1); }
+                    70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        document.body.appendChild(popup);
+        
+        setTimeout(() => {
+            if (popup.parentNode) {
+                popup.remove();
+            }
+        }, 2000);
     }
     
     getEquipmentStatsHtml(item) {
@@ -821,10 +897,20 @@ class Game {
         const currentPilot = gdm.pilot;
         const currentSlot = document.getElementById('currentPilotSlot');
         
+        const getAvatarHtml = (pilot, size = 60) => {
+            if (pilot && pilot.avatar) {
+                return `<img src="${pilot.avatar}" alt="${pilot.name}" 
+                    onerror="this.style.display='none'; this.parentElement.querySelector('.avatar-fallback').style.display='block';"
+                    style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+                    <span class="avatar-fallback" style="display:none; font-size:${size * 0.5}px;">👩‍✈️</span>`;
+            }
+            return '<span style="font-size:' + (size * 0.5) + 'px;">👩‍✈️</span>';
+        };
+        
         if (currentPilot) {
             const statsText = this.getPilotStatsText(currentPilot.stats);
             currentSlot.innerHTML = `
-                <div class="pilot-avatar rarity-${currentPilot.rarity}">👩‍✈️</div>
+                <div class="pilot-avatar rarity-${currentPilot.rarity}">${getAvatarHtml(currentPilot, 60)}</div>
                 <div class="pilot-info">
                     <div class="pilot-name rarity-${currentPilot.rarity}">${currentPilot.name}</div>
                     <div class="pilot-skill">技能: ${currentPilot.skill}</div>
@@ -833,7 +919,7 @@ class Game {
             `;
         } else {
             currentSlot.innerHTML = `
-                <div class="pilot-avatar">👩‍✈️</div>
+                <div class="pilot-avatar"><span style="font-size:28px;">👩‍✈️</span></div>
                 <div class="pilot-info">
                     <div class="pilot-name">无</div>
                     <div class="pilot-skill">-</div>
@@ -853,7 +939,7 @@ class Game {
                 
                 html += `
                     <div class="pilot-card ${selectedClass}" data-pilot-id="${pilot.id}">
-                        <div class="pilot-avatar rarity-${pilot.rarity}">👩‍✈️</div>
+                        <div class="pilot-avatar rarity-${pilot.rarity}">${getAvatarHtml(pilot, 50)}</div>
                         <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
                         <div class="pilot-skill">${pilot.skill}</div>
                         <div class="pilot-stats">${statsText}</div>
@@ -939,13 +1025,23 @@ class Game {
         const resultCards = document.getElementById('resultCards');
         resultCards.innerHTML = '';
         
+        const getAvatarHtml = (pilot, size = 45) => {
+            if (pilot && pilot.avatar) {
+                return `<img src="${pilot.avatar}" alt="${pilot.name}" 
+                    onerror="this.style.display='none'; this.parentElement.querySelector('.avatar-fallback').style.display='block';"
+                    style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+                    <span class="avatar-fallback" style="display:none; font-size:20px;">👩‍✈️</span>`;
+            }
+            return '<span style="font-size:20px;">👩‍✈️</span>';
+        };
+        
         results.forEach((pilot, index) => {
             setTimeout(() => {
                 const card = document.createElement('div');
                 const newBadge = pilot.isNew ? 'new-badge' : '';
                 card.className = `gacha-card rarity-${pilot.rarity} ${newBadge}`;
                 card.innerHTML = `
-                    <div class="pilot-avatar rarity-${pilot.rarity}">👩‍✈️</div>
+                    <div class="pilot-avatar rarity-${pilot.rarity}">${getAvatarHtml(pilot, 45)}</div>
                     <div class="pilot-name rarity-${pilot.rarity}">${pilot.name}</div>
                     <div class="pilot-skill">${pilot.skill}</div>
                 `;

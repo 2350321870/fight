@@ -220,6 +220,48 @@ class GameDataManager {
         return true;
     }
     
+    getSellPrice(item) {
+        const basePrice = {
+            'COMMON': 20,
+            'GREEN': 50,
+            'BLUE': 120,
+            'PURPLE': 300,
+            'ORANGE': 800
+        };
+        
+        let price = basePrice[item.rarity] || 20;
+        price += (item.level - 1) * Math.floor(price * 0.3);
+        
+        return price;
+    }
+    
+    sellItem(itemId) {
+        const itemIndex = this.inventory.equipment.findIndex(e => e.id === itemId);
+        if (itemIndex === -1) {
+            return false;
+        }
+        
+        const item = this.inventory.equipment[itemIndex];
+        
+        for (const slot in this.equipment) {
+            if (this.equipment[slot] && this.equipment[slot].id === itemId) {
+                this.equipment[slot] = null;
+            }
+        }
+        
+        const sellPrice = this.getSellPrice(item);
+        this.addCurrency(sellPrice);
+        
+        this.inventory.equipment.splice(itemIndex, 1);
+        this.saveData();
+        
+        return {
+            success: true,
+            item: item,
+            price: sellPrice
+        };
+    }
+    
     getTotalStats() {
         const stats = {
             hp: 0,
